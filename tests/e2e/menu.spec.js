@@ -67,3 +67,14 @@ test('the Format menu keeps related choices together', async ({ page }) => {
   await expect(page.locator('.ProseMirror ul li')).toHaveText('hello')
   expect(errors).toEqual([])
 })
+
+test('the Insert menu is grouped', async ({ page }) => {
+  const errors = await start(page)
+  await page.locator('.menubar').getByRole('button', { name: 'Insert', exact: true }).click()
+  const menu = page.getByRole('menu')
+  await expect(menu.locator(':scope > hr')).toHaveCount(3)
+  // Every command is in a group, so nothing is left over at the end.
+  await expect(menu.getByRole('menuitem')).toHaveCount(11)
+  await expect(menu.getByRole('menuitem').first()).toContainText('Image')
+  expect(errors).toEqual([])
+})

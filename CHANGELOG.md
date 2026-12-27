@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2 (2026-12-27)
+
+- The Insert menu is arranged in groups.
+
 ## 0.7.1 (2026-12-27)
 
 - The Format menu is arranged in groups, with submenus for text, alignment, lists, indent and spacing, and images.

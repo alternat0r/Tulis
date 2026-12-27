@@ -32,6 +32,12 @@ const MENU_GROUPS = {
     ['@Download as', 'page-setup', 'print'],
     ['close-tab', 'delete-document'],
   ],
+  Insert: [
+    ['image', 'table', 'link'],
+    ['comment', 'footnote', 'toc'],
+    ['page-break', 'rule'],
+    ['date', 'symbol', 'emoji'],
+  ],
   Format: [
     ['format-painter', 'clear-format'],
     ['@Text', '@Align', '@Lists', '@Indent and spacing'],
