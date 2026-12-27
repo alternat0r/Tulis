@@ -1,0 +1,111 @@
+import { Extension, Node, mergeAttributes } from '@tiptap/core'
+
+export const MAX_INDENT = 8
+
+/** Paragraph-level formatting: indent level, first-line indent, spacing after. */
+export const BlockFormat = Extension.create({
+  name: 'blockFormat',
+  addGlobalAttributes() {
+    return [
+      {
+        types: ['paragraph', 'heading'],
+        attributes: {
+          indent: {
+            default: 0,
+            parseHTML: (e) => Number(e.dataset.indent) || 0,
+            renderHTML: ({ indent }) =>
+              indent ? { 'data-indent': indent, style: `margin-left: ${indent * 2.5}em` } : {},
+          },
+          firstLine: {
+            default: false,
+            parseHTML: (e) => e.hasAttribute('data-first-line'),
+            renderHTML: ({ firstLine }) =>
+              firstLine ? { 'data-first-line': '', style: 'text-indent: 2.5em' } : {},
+          },
+          spaceAfter: {
+            default: null,
+            parseHTML: (e) => e.dataset.spaceAfter ?? null,
+            renderHTML: ({ spaceAfter }) =>
+              spaceAfter === null
+                ? {}
+                : { 'data-space-after': spaceAfter, style: `margin-bottom: ${spaceAfter}pt` },
+          },
+        },
+      },
+    ]
+  },
+  addCommands() {
+    const shift =
+      (delta) =>
+      () =>
+      ({ state, tr, dispatch }) => {
+        const { from, to } = state.selection
+        state.doc.nodesBetween(from, to, (node, pos) => {
+          if (!['paragraph', 'heading'].includes(node.type.name)) return
+          const indent = Math.min(MAX_INDENT, Math.max(0, node.attrs.indent + delta))
+          if (dispatch) tr.setNodeMarkup(pos, undefined, { ...node.attrs, indent })
+          return false
+        })
+        return true
+      }
+    return {
+      indent: shift(1),
+      outdent: shift(-1),
+      setBlockAttribute:
+        (name, value) =>
+        ({ commands }) =>
+          ['paragraph', 'heading']
+            .map((type) => commands.updateAttributes(type, { [name]: value }))
+            .some(Boolean),
+    }
+  },
+  addKeyboardShortcuts() {
+    // Lists and tables keep their own Tab behaviour.
+    const plain = () =>
+      !this.editor.isActive('listItem') &&
+      !this.editor.isActive('taskItem') &&
+      !this.editor.isActive('table') &&
+      !this.editor.isActive('codeBlock')
+    return {
+      Tab: () => plain() && this.editor.commands.indent(),
+      'Shift-Tab': () => plain() && this.editor.commands.outdent(),
+    }
+  },
+})
+
+export const PageBreak = Node.create({
+  name: 'pageBreak',
+  group: 'block',
+  atom: true,
+  selectable: true,
+  parseHTML: () => [{ tag: 'div[data-page-break]' }],
+  renderHTML: ({ HTMLAttributes }) => [
+    'div',
+    mergeAttributes(HTMLAttributes, { 'data-page-break': '', class: 'page-break' }),
+  ],
+  addCommands() {
+    return {
+      insertPageBreak:
+        () =>
+        ({ commands }) =>
+          commands.insertContent([{ type: this.name }, { type: 'paragraph' }]),
+    }
+  },
+  addKeyboardShortcuts() {
+    return { 'Mod-Enter': () => this.editor.commands.insertPageBreak() }
+  },
+})
+
+const cellBackground = {
+  backgroundColor: {
+    default: null,
+    parseHTML: (e) => e.style.backgroundColor || null,
+    renderHTML: ({ backgroundColor }) =>
+      backgroundColor ? { style: `background-color: ${backgroundColor}` } : {},
+  },
+}
+
+export const CellShading = Extension.create({
+  name: 'cellShading',
+  addGlobalAttributes: () => [{ types: ['tableCell', 'tableHeader'], attributes: cellBackground }],
+})

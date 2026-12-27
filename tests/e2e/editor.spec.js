@@ -1,0 +1,26 @@
+import { expect, test } from '@playwright/test'
+import { menu, start } from './helpers.js'
+
+test('typing, formatting, tables and autosave survive a reload', async ({ page }) => {
+  const errors = await start(page)
+  await page.getByLabel('Paragraph style').selectOption('h1')
+  await page.keyboard.type('Quarterly report')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Control+b')
+  await page.keyboard.type('Bold start')
+  await page.keyboard.press('Control+b')
+  await page.keyboard.type(' and plain.')
+  await page.keyboard.press('Enter')
+  await menu(page, 'Insert', 'Table…')
+  await page.getByRole('dialog').getByRole('button', { name: 'Insert' }).click()
+  await page.keyboard.type('Cell')
+  await expect(page.locator('.ProseMirror table tr')).toHaveCount(3)
+  await page.getByLabel('Document title').fill('My report')
+  await expect(page.locator('.save-state')).toHaveText('Saved on this device')
+  await page.reload()
+  await expect(page.locator('.ProseMirror h1')).toHaveText('Quarterly report')
+  await expect(page.locator('.ProseMirror strong').first()).toHaveText('Bold start')
+  await expect(page.getByLabel('Document title')).toHaveValue('My report')
+  await page.screenshot({ path: 'test-results/editor.png' })
+  expect(errors).toEqual([])
+})

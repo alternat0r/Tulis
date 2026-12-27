@@ -1,0 +1,141 @@
+import {
+  CalendarDays, Image as ImageIcon, Link2, Minus, Omega, SeparatorHorizontal, Smile, Table,
+} from 'lucide'
+import { register } from '../core/registry.js'
+import { dialog, el, pickFile, toast } from '../core/ui.js'
+
+const SYMBOLS = [...'©®™§¶†‡•…–—‘’“”«»‹›°±×÷≈≠≤≥∞√∑∏∫∂∆µπΩαβγδθλσφω←↑→↓↔⇒⇔€£¥¢₩₹½⅓¼¾²³№✓✗★☆♥']
+const EMOJI = [...'😀😂😉😊😍🤔😎😢😡👍👎👏🙏💪🔥✨🎉✅❌⚠️💡📌📎📅🚀❤️⭐'.match(/\p{Extended_Pictographic}\uFE0F?/gu)]
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024
+
+export function readImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(file)
+  })
+}
+
+export async function insertImageFiles(editor, files, position) {
+  for (const file of files) {
+    if (!/^image\/(png|jpe?g|gif|webp|bmp)$/.test(file.type)) {
+      toast(`${file.name}: only PNG, JPEG, GIF, WebP and BMP images are supported.`, 'error')
+    } else if (file.size > MAX_IMAGE_BYTES) {
+      toast(`${file.name} is larger than 10 MB.`, 'error')
+    } else {
+      const node = { type: 'image', attrs: { src: await readImage(file), alt: file.name } }
+      const chain = editor.chain().focus()
+      if (position === undefined) chain.insertContent(node).run()
+      else chain.insertContentAt(position, node).run()
+    }
+  }
+}
+
+async function pickCharacter(editor, title, list) {
+  let chosen = null
+  const grid = el(
+    'div.char-grid',
+    {},
+    list.map((char) =>
+      el('button', { type: 'button', onclick: (e) => {
+        chosen = char
+        e.target.closest('dialog').close()
+      } }, char),
+    ),
+  )
+  await dialog({ title, body: grid, submit: null, cancel: 'Close' })
+  if (chosen) editor.chain().focus().insertContent({ type: 'text', text: chosen }).run()
+}
+
+export function registerInsertCommands(app) {
+  const chain = () => app.editor.chain().focus()
+  register(
+    { id: 'link', label: 'Link…', icon: Link2, shortcut: 'Mod+K', menu: 'Insert',
+      active: () => app.editor.isActive('link'),
+      run: async () => {
+        const editor = app.editor
+        const { empty } = editor.state.selection
+        const current = editor.getAttributes('link').href ?? ''
+        const values = await dialog({
+          title: 'Link',
+          fields: [
+            ...(empty && !current ? [{ name: 'text', label: 'Text' }] : []),
+            { name: 'url', label: 'Address (leave empty to remove)', value: current, placeholder: 'https://' },
+          ],
+        })
+        if (!values) return
+        let url = values.url.trim()
+        if (!url) return chain().extendMarkRange('link').unsetLink().run()
+        if (!/^[a-z][a-z0-9+.-]*:|^#/i.test(url)) url = `https://${url}`
+        if (/^(javascript|data|vbscript):/i.test(url)) return toast('That kind of link is not allowed.', 'error')
+        if (empty && !current) {
+          chain().insertContent({ type: 'text', text: values.text || url,
+            marks: [{ type: 'link', attrs: { href: url } }] }).run()
+        } else chain().extendMarkRange('link').setLink({ href: url }).run()
+      } },
+    { id: 'image', label: 'Image…', icon: ImageIcon, menu: 'Insert',
+      run: async () => {
+        const file = await pickFile('image/png,image/jpeg,image/gif,image/webp,image/bmp')
+        if (file) await insertImageFiles(app.editor, [file])
+      } },
+    ...['left', 'center', 'right'].map((value) => ({
+      id: `image-${value}`, label: `Image: align ${value}`, menu: 'Format',
+      enabled: () => app.editor.isActive('image'),
+      run: () => chain().updateAttributes('image', { align: value }).run(),
+    })),
+    { id: 'image-alt', label: 'Image: alternative text…', menu: 'Format',
+      enabled: () => app.editor.isActive('image'),
+      run: async () => {
+        const values = await dialog({ title: 'Alternative text',
+          fields: [{ name: 'alt', label: 'Describe the image', value: app.editor.getAttributes('image').alt ?? '' }] })
+        if (values) chain().updateAttributes('image', { alt: values.alt }).run()
+      } },
+    { id: 'table', label: 'Table…', icon: Table, menu: 'Insert',
+      run: async () => {
+        const values = await dialog({ title: 'Insert table', submit: 'Insert', fields: [
+          { name: 'rows', label: 'Rows', type: 'number', min: 1, max: 100, value: 3, required: true },
+          { name: 'cols', label: 'Columns', type: 'number', min: 1, max: 20, value: 3, required: true },
+          { name: 'header', label: 'Header row', type: 'checkbox', value: true },
+        ] })
+        if (values) chain().insertTable({ rows: +values.rows, cols: +values.cols, withHeaderRow: values.header }).run()
+      } },
+    { id: 'page-break', label: 'Page break', icon: SeparatorHorizontal, shortcut: 'Mod+Enter', menu: 'Insert',
+      native: true, run: () => chain().insertPageBreak().run() },
+    { id: 'rule', label: 'Horizontal line', icon: Minus, menu: 'Insert',
+      run: () => chain().setHorizontalRule().run() },
+    { id: 'date', label: 'Date', icon: CalendarDays, menu: 'Insert',
+      run: () => chain().insertContent(new Date().toLocaleDateString(undefined, { dateStyle: 'long' })).run() },
+    { id: 'symbol', label: 'Special character…', icon: Omega, menu: 'Insert',
+      run: () => pickCharacter(app.editor, 'Special character', SYMBOLS) },
+    { id: 'emoji', label: 'Emoji…', icon: Smile, menu: 'Insert',
+      run: () => pickCharacter(app.editor, 'Emoji', EMOJI) },
+  )
+
+  const tableCommand = (id, label, method) => ({
+    id, label, menu: 'Table',
+    enabled: () => app.editor.can()[method](),
+    run: () => chain()[method]().run(),
+  })
+  register(
+    tableCommand('row-before', 'Insert row above', 'addRowBefore'),
+    tableCommand('row-after', 'Insert row below', 'addRowAfter'),
+    tableCommand('col-before', 'Insert column left', 'addColumnBefore'),
+    tableCommand('col-after', 'Insert column right', 'addColumnAfter'),
+    tableCommand('row-delete', 'Delete row', 'deleteRow'),
+    tableCommand('col-delete', 'Delete column', 'deleteColumn'),
+    tableCommand('merge', 'Merge cells', 'mergeCells'),
+    tableCommand('split', 'Split cell', 'splitCell'),
+    tableCommand('header-row', 'Toggle header row', 'toggleHeaderRow'),
+    tableCommand('header-col', 'Toggle header column', 'toggleHeaderColumn'),
+    tableCommand('table-delete', 'Delete table', 'deleteTable'),
+    { id: 'cell-color', label: 'Cell shading…', menu: 'Table', enabled: () => app.editor.isActive('table'),
+      run: async () => {
+        const values = await dialog({ title: 'Cell shading', fields: [
+          { name: 'color', label: 'Color', type: 'color', value: '#eceafb' },
+          { name: 'none', label: 'No shading', type: 'checkbox' },
+        ] })
+        if (values) chain().setCellAttribute('backgroundColor', values.none ? null : values.color).run()
+      } },
+  )
+}

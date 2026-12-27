@@ -1,0 +1,54 @@
+import { Copy, FilePlus2, FolderOpen, Trash2, X } from 'lucide'
+import { listDocuments, saveDocument, newDocument } from '../core/store.js'
+import { el, icon } from '../core/ui.js'
+import { commands } from '../core/registry.js'
+import { removeDocument } from './documents.js'
+import { TEMPLATES } from './templates.js'
+
+export function createHome(app) {
+  const list = el('ul.rows')
+  const search = el('input', { type: 'search', placeholder: 'Search documents', 'aria-label': 'Search documents',
+    oninput: () => render() })
+  let documents = []
+
+  function render() {
+    const query = search.value.trim().toLowerCase()
+    const shown = documents.filter((d) => d.title.toLowerCase().includes(query))
+    list.replaceChildren(...(shown.length ? shown.map((d) => el('li', {},
+      el('button.open', { type: 'button', onclick: () => app.open(d) },
+        el('b', {}, d.title), el('small', {}, `Edited ${new Date(d.updatedAt).toLocaleString()}`)),
+      el('button', { type: 'button', title: 'Make a copy', 'aria-label': `Copy ${d.title}`, onclick: async () => {
+        await saveDocument({ ...newDocument(`${d.title} (copy)`, d.content),
+          settings: structuredClone(d.settings), comments: structuredClone(d.comments) })
+        show()
+      } }, icon(Copy)),
+      el('button', { type: 'button', title: 'Delete', 'aria-label': `Delete ${d.title}`,
+        onclick: async () => (await removeDocument(app, d)) && show() }, icon(Trash2)),
+    )) : [el('li', {}, el('small', {}, query ? 'No matching documents.' : 'No documents yet.'))]))
+  }
+
+  async function show() {
+    documents = await listDocuments()
+    render()
+    node.hidden = false
+  }
+
+  const openButton = el('button.primary', { type: 'button', onclick: () => commands.get('import')?.run() },
+    icon(FolderOpen), 'Open a file')
+
+  const node = el('section.home', { hidden: true, 'aria-label': 'Documents' },
+    el('div.card', {},
+      el('button.close', { type: 'button', title: 'Back to editor', 'aria-label': 'Back to editor',
+        onclick: () => { node.hidden = true } }, icon(X)),
+      el('h1', {}, el('span', {}, 'Write, '), el('span', {}, 'Offline, '), el('span', {}, 'Private')),
+      el('p.lead', {}, 'A word processor in your browser. Your documents never leave your device.'),
+      el('div.templates', {}, TEMPLATES.map((t) => el('button', { type: 'button',
+        onclick: () => app.create(t.title, t.html()) }, icon(FilePlus2), t.name))),
+      el('div.section-head', {}, el('h2', {}, 'Documents'), openButton),
+      search,
+      list,
+      el('p.note', {}, 'Documents are stored in this browser. Clearing site data removes them, so export the ones you want to keep.'),
+    ))
+
+  return { node, show, hide: () => { node.hidden = true } }
+}
