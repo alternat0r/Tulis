@@ -43,6 +43,7 @@ export function registerPaletteCommands() {
       } },
     { id: 'about', label: 'About Tulis', icon: Info, menu: 'Help',
       run: () => dialog({ title: 'Tulis', submit: null, cancel: 'Close', body: el('div', {},
+        el('p', {}, `Version ${__APP_VERSION__}`),
         el('p', {}, 'A word processor that runs in your browser. “Tulis” is Malay for “write”.'),
         el('p', {}, 'Your documents are stored on this device and are never uploaded.'),
         el('p', {}, el('a', { href: 'https://github.com/alternat0r/Tulis', target: '_blank', rel: 'noopener' }, 'Source code'),
