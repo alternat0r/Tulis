@@ -1,6 +1,7 @@
 import { Command, Info, Keyboard } from 'lucide'
 import { commands, register, shortcutLabel } from '../core/registry.js'
 import { dialog, el } from '../core/ui.js'
+import { showAbout } from './about.js'
 
 const EXTRA_SHORTCUTS = [['Heading 1–6', 'Mod+Alt+1…6'], ['Normal text', 'Mod+Alt+0'],
   ['Line break', 'Shift+Enter'], ['Indent / outdent', 'Tab / Shift+Tab']]
@@ -41,12 +42,6 @@ export function registerPaletteCommands() {
           body: el('table.stats', {}, rows.map(([label, keys]) =>
             el('tr', {}, el('th', {}, label.replace('…', '')), el('td', {}, shortcutLabel(keys))))) })
       } },
-    { id: 'about', label: 'About Tulis', icon: Info, menu: 'Help',
-      run: () => dialog({ title: 'Tulis', submit: null, cancel: 'Close', body: el('div', {},
-        el('p', {}, `Version ${__APP_VERSION__}`),
-        el('p', {}, 'A word processor that runs in your browser. “Tulis” is Malay for “write”.'),
-        el('p', {}, 'Your documents are stored on this device and are never uploaded.'),
-        el('p', {}, el('a', { href: 'https://github.com/alternat0r/Tulis', target: '_blank', rel: 'noopener' }, 'Source code'),
-          ' · Apache License 2.0')) }) },
+    { id: 'about', label: 'About Tulis', icon: Info, menu: 'Help', run: showAbout },
   )
 }

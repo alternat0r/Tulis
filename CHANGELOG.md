@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 (2026-12-28)
+
+- A redesigned About window with a batik banner, the version and links.
+
 ## 0.7.3 (2026-12-27)
 
 - The Table menu is arranged in groups, with "Insert" and "Delete" submenus.

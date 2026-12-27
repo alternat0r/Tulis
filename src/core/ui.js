@@ -28,7 +28,7 @@ export function toast(message, kind = 'info') {
  * Modal dialog built from field descriptors. Resolves with the field values when
  * submitted, or null when cancelled.
  */
-export function dialog({ title, fields = [], body, submit = 'OK', cancel = 'Cancel', wide = false }) {
+export function dialog({ title, label, className, fields = [], body, submit = 'OK', cancel = 'Cancel', wide = false }) {
   return new Promise((resolve) => {
     const inputs = new Map()
     const rows = fields.map((f) => {
@@ -74,7 +74,7 @@ export function dialog({ title, fields = [], body, submit = 'OK', cancel = 'Canc
           node.close()
         },
       },
-      el('h2', {}, title),
+      title && el('h2', {}, title),
       body,
       rows,
       el(
@@ -89,6 +89,8 @@ export function dialog({ title, fields = [], body, submit = 'OK', cancel = 'Canc
       node.remove()
       resolve(result)
     })
+    if (className) node.classList.add(className)
+    if (label) node.setAttribute('aria-label', label)
     document.body.append(node)
     node.showModal()
   })
