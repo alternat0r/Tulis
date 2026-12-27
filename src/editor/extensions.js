@@ -128,6 +128,55 @@ export const Footnote = Node.create({
   renderHTML: ({ HTMLAttributes }) => ['sup', mergeAttributes(HTMLAttributes, { class: 'footnote' })],
 })
 
+export function headingsOf(doc) {
+  const list = []
+  doc.descendants((node, pos) => {
+    if (node.type.name === 'heading' && node.textContent.trim()) {
+      list.push({ level: node.attrs.level, text: node.textContent, pos })
+    }
+  })
+  return list
+}
+
+export const Toc = Node.create({
+  name: 'toc',
+  group: 'block',
+  atom: true,
+  parseHTML: () => [{ tag: 'div[data-toc]' }],
+  renderHTML: () => ['div', { 'data-toc': '' }],
+  addNodeView() {
+    return ({ editor }) => {
+      const dom = document.createElement('div')
+      dom.className = 'toc'
+      let signature
+      const draw = () => {
+        const headings = headingsOf(editor.state.doc)
+        const next = JSON.stringify(headings.map((h) => [h.level, h.text]))
+        if (next === signature) return
+        signature = next
+        const title = document.createElement('p')
+        title.className = 'toc-title'
+        title.textContent = 'Contents'
+        dom.replaceChildren(title, ...headings.map((heading, index) => {
+          const line = document.createElement('a')
+          line.textContent = heading.text
+          line.style.paddingLeft = `${(heading.level - 1) * 1.5}em`
+          line.addEventListener('click', () => {
+            // Positions move as the text changes, so look the heading up again.
+            const current = headingsOf(editor.state.doc)[index]
+            if (current) editor.view.nodeDOM(current.pos)?.scrollIntoView({ block: 'start' })
+          })
+          return line
+        }))
+        if (!headings.length) dom.append('Add headings to fill the table of contents.')
+      }
+      draw()
+      editor.on('update', draw)
+      return { dom, ignoreMutation: () => true, destroy: () => editor.off('update', draw) }
+    }
+  },
+})
+
 /** Lists footnote texts, in order, after the last block of the document. */
 export const FootnoteList = Extension.create({
   name: 'footnoteList',

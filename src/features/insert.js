@@ -1,5 +1,5 @@
 import {
-  Asterisk, CalendarDays, Image as ImageIcon, Link2, Minus, Omega, SeparatorHorizontal, Smile, Table,
+  Asterisk, CalendarDays, Image as ImageIcon, Link2, Minus, Omega, SeparatorHorizontal, Smile, Table, TableOfContents,
 } from 'lucide'
 import { register } from '../core/registry.js'
 import { dialog, el, pickFile, toast } from '../core/ui.js'
@@ -115,6 +115,8 @@ export function registerInsertCommands(app) {
         if (editing) chain().updateAttributes('footnote', { text }).run()
         else chain().insertContent({ type: 'footnote', attrs: { text } }).run()
       } },
+    { id: 'toc', label: 'Table of contents', icon: TableOfContents, menu: 'Insert',
+      run: () => chain().insertContent({ type: 'toc' }).run() },
     { id: 'rule', label: 'Horizontal line', icon: Minus, menu: 'Insert',
       run: () => chain().setHorizontalRule().run() },
     { id: 'date', label: 'Date', icon: CalendarDays, menu: 'Insert',

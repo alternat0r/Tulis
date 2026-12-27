@@ -104,6 +104,10 @@ input, select, textarea { min-height: 32px; padding: 4px 8px; }
 .ProseMirror .footnote { counter-increment: footnote; cursor: help; color: #4a3aa7; font-weight: 600; }
 .ProseMirror .footnote::after { content: counter(footnote); }
 .ProseMirror .footnote-list { border-top: 1px solid #999; padding-top: 6pt; margin: 14pt 0 0; font-size: 9pt; }
+/* Table of contents */
+.ProseMirror .toc { margin: 0 0 6pt; }
+.ProseMirror .toc-title { font-weight: 700; font-size: 13pt; }
+.ProseMirror .toc a { display: block; color: inherit; cursor: pointer; text-decoration: none; }
 .painting .ProseMirror { cursor: copy; }
 /* No top margins anywhere, so page measurement never has to deal with collapsing. */
 .ProseMirror :is(p, ul, ol, blockquote, pre, h1, h2, h3, h4, h5, h6, hr, .tableWrapper, [data-resize-container], img) { margin: 0 0 6pt; }
