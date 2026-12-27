@@ -1,12 +1,11 @@
 import { FileDown, FileUp } from 'lucide'
 import { register } from '../core/registry.js'
 import { DEFAULT_SETTINGS, newDocument, saveDocument } from '../core/store.js'
-import { download, pickFile, toast } from '../core/ui.js'
+import { confirmLargeFile, download, pickFile, toast } from '../core/ui.js'
 import { fromDocxHtml, fromMarkdown, fromText, sanitize, toHtmlFile, toMarkdown } from '../io/html.js'
 import { PAGE_SIZES, pageDimensions } from './layout.js'
 
 const ACCEPT = '.tulis,.docx,.md,.markdown,.html,.htm,.txt'
-const MAX_IMPORT_BYTES = 40 * 1024 * 1024
 
 const fileName = (title, ext) => `${title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_').slice(0, 100) || 'document'}.${ext}`
 
@@ -86,7 +85,7 @@ async function loadImage(src) {
 
 export function registerFileCommands(app) {
   app.importFile = async (file) => {
-    if (file.size > MAX_IMPORT_BYTES) return toast('That file is larger than 40 MB.', 'error')
+    if (!(await confirmLargeFile(file))) return
     try {
       const data = await readFile(file, app.editor.schema)
       await app.flush()

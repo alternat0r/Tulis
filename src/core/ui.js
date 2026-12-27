@@ -111,3 +111,13 @@ export function pickFile(accept) {
     input.click()
   })
 }
+
+export const LARGE_FILE_BYTES = 50 * 1024 * 1024
+
+/** Resolves true for ordinary files, or when the user chooses to carry on with a very large one. */
+export async function confirmLargeFile(file) {
+  if (file.size <= LARGE_FILE_BYTES) return true
+  const size = (file.size / 1024 / 1024).toFixed(1)
+  return confirmDialog('Large file', `“${file.name}” is ${size} MB, which is more than 50 MB. Tulis may become slow or `
+    + 'stop responding, and the browser may run out of storage space.', 'Open anyway')
+}

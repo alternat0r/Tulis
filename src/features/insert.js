@@ -2,11 +2,10 @@ import {
   Asterisk, CalendarDays, Image as ImageIcon, Link2, Minus, Omega, SeparatorHorizontal, Smile, Table, TableOfContents,
 } from 'lucide'
 import { register } from '../core/registry.js'
-import { dialog, el, pickFile, toast } from '../core/ui.js'
+import { confirmLargeFile, dialog, el, pickFile, toast } from '../core/ui.js'
 
 const SYMBOLS = [...'©®™§¶†‡•…–—‘’“”«»‹›°±×÷≈≠≤≥∞√∑∏∫∂∆µπΩαβγδθλσφω←↑→↓↔⇒⇔€£¥¢₩₹½⅓¼¾²³№✓✗★☆♥']
 const EMOJI = [...'😀😂😉😊😍🤔😎😢😡👍👎👏🙏💪🔥✨🎉✅❌⚠️💡📌📎📅🚀❤️⭐'.match(/\p{Extended_Pictographic}\uFE0F?/gu)]
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024
 
 export function readImage(file) {
   return new Promise((resolve, reject) => {
@@ -21,9 +20,7 @@ export async function insertImageFiles(editor, files, position) {
   for (const file of files) {
     if (!/^image\/(png|jpe?g|gif|webp|bmp)$/.test(file.type)) {
       toast(`${file.name}: only PNG, JPEG, GIF, WebP and BMP images are supported.`, 'error')
-    } else if (file.size > MAX_IMAGE_BYTES) {
-      toast(`${file.name} is larger than 10 MB.`, 'error')
-    } else {
+    } else if (await confirmLargeFile(file)) {
       const node = { type: 'image', attrs: { src: await readImage(file), alt: file.name } }
       const chain = editor.chain().focus()
       if (position === undefined) chain.insertContent(node).run()
