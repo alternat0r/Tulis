@@ -141,23 +141,23 @@ export function registerInsertCommands(app) {
       run: () => pickCharacter(app.editor, 'Emoji', EMOJI) },
   )
 
-  const tableCommand = (id, label, method) => ({
-    id, label, menu: 'Table',
+  const tableCommand = (id, label, method, submenu, short) => ({
+    id, label, menu: 'Table', submenu, short,
     enabled: () => app.editor.can()[method](),
     run: () => chain()[method]().run(),
   })
   register(
-    tableCommand('row-before', 'Insert row above', 'addRowBefore'),
-    tableCommand('row-after', 'Insert row below', 'addRowAfter'),
-    tableCommand('col-before', 'Insert column left', 'addColumnBefore'),
-    tableCommand('col-after', 'Insert column right', 'addColumnAfter'),
-    tableCommand('row-delete', 'Delete row', 'deleteRow'),
-    tableCommand('col-delete', 'Delete column', 'deleteColumn'),
+    tableCommand('row-before', 'Insert row above', 'addRowBefore', 'Insert', 'Row above'),
+    tableCommand('row-after', 'Insert row below', 'addRowAfter', 'Insert', 'Row below'),
+    tableCommand('col-before', 'Insert column left', 'addColumnBefore', 'Insert', 'Column left'),
+    tableCommand('col-after', 'Insert column right', 'addColumnAfter', 'Insert', 'Column right'),
+    tableCommand('row-delete', 'Delete row', 'deleteRow', 'Delete', 'Row'),
+    tableCommand('col-delete', 'Delete column', 'deleteColumn', 'Delete', 'Column'),
     tableCommand('merge', 'Merge cells', 'mergeCells'),
     tableCommand('split', 'Split cell', 'splitCell'),
     tableCommand('header-row', 'Toggle header row', 'toggleHeaderRow'),
     tableCommand('header-col', 'Toggle header column', 'toggleHeaderColumn'),
-    tableCommand('table-delete', 'Delete table', 'deleteTable'),
+    tableCommand('table-delete', 'Delete table', 'deleteTable', 'Delete', 'Table'),
     { id: 'cell-color', label: 'Cell shading…', menu: 'Table', enabled: () => app.editor.isActive('table'),
       run: async () => {
         const values = await dialog({ title: 'Cell shading', fields: [

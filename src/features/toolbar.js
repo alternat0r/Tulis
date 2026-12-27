@@ -1,5 +1,6 @@
 import {
-  AlignLeft, Baseline, ChevronDown, ChevronRight, FileDown, Highlighter, Image, IndentIncrease, List, Type,
+  AlignLeft, Baseline, ChevronDown, ChevronRight, FileDown, Highlighter, Image, IndentIncrease, List, Plus, Trash2,
+  Type,
 } from 'lucide'
 import { commands, MENUS, shortcutLabel } from '../core/registry.js'
 import { el, icon } from '../core/ui.js'
@@ -38,6 +39,12 @@ const MENU_GROUPS = {
     ['page-break', 'rule'],
     ['date', 'symbol', 'emoji'],
   ],
+  Table: [
+    ['table-style', 'cell-color'],
+    ['@Insert', '@Delete'],
+    ['merge', 'split'],
+    ['header-row', 'header-col'],
+  ],
   Format: [
     ['format-painter', 'clear-format'],
     ['@Text', '@Align', '@Lists', '@Indent and spacing'],
@@ -47,6 +54,7 @@ const MENU_GROUPS = {
 }
 const SUBMENU_ICONS = {
   'Download as': FileDown, Text: Type, Align: AlignLeft, Lists: List, 'Indent and spacing': IndentIncrease, Image,
+  Insert: Plus, Delete: Trash2,
 }
 // Time to cross other items on the way from a submenu's name to its contents.
 const SUBMENU_LINGER = 250

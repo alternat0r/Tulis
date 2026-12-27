@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.3 (2026-12-27)
+
+- The Table menu is arranged in groups, with "Insert" and "Delete" submenus.
+
 ## 0.7.2 (2026-12-27)
 
 - The Insert menu is arranged in groups.

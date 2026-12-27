@@ -1,6 +1,6 @@
 {
   "name": "tulis",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "Tulis: a private, offline-capable word processor that runs in the browser.",
   "scripts": {
     "dev": "vite",

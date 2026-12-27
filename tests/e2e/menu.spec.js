@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { start } from './helpers.js'
+import { menu as pick, start } from './helpers.js'
 
 const openFile = (page) => page.locator('.menubar').getByRole('button', { name: 'File', exact: true }).click()
 
@@ -76,5 +76,28 @@ test('the Insert menu is grouped', async ({ page }) => {
   // Every command is in a group, so nothing is left over at the end.
   await expect(menu.getByRole('menuitem')).toHaveCount(11)
   await expect(menu.getByRole('menuitem').first()).toContainText('Image')
+  expect(errors).toEqual([])
+})
+
+test('the Table menu keeps inserting and deleting in submenus', async ({ page }) => {
+  const errors = await start(page)
+  const openTable = () => page.locator('.menubar').getByRole('button', { name: 'Table', exact: true }).click()
+  await openTable()
+  await expect(page.getByRole('menu').first().locator(':scope > hr')).toHaveCount(3)
+  // Outside a table there is nothing to insert into or delete.
+  await expect(page.getByRole('menuitem', { name: 'Insert' })).toBeDisabled()
+  await expect(page.getByRole('menuitem', { name: 'Delete' })).toBeDisabled()
+  await page.keyboard.press('Escape')
+
+  await pick(page, 'Insert', 'Table…')
+  await page.getByRole('dialog').getByRole('button', { name: 'Insert' }).click()
+  const rows = page.locator('.ProseMirror tr')
+  await expect(rows.first()).toBeVisible()
+  const before = await rows.count()
+  await pick(page, 'Table', 'Insert', 'Row below')
+  await expect(rows).toHaveCount(before + 1)
+  await pick(page, 'Table', 'Delete')
+  await page.getByRole('menuitem', { name: 'Table', exact: true }).click()
+  await expect(rows).toHaveCount(0)
   expect(errors).toEqual([])
 })
