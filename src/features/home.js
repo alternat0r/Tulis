@@ -20,6 +20,7 @@ export function createHome(app) {
       el('button', { type: 'button', title: 'Make a copy', 'aria-label': `Copy ${d.title}`, onclick: async () => {
         await saveDocument({ ...newDocument(`${d.title} (copy)`, d.content),
           settings: structuredClone(d.settings), comments: structuredClone(d.comments) })
+        app.events.dispatchEvent(new Event('documents'))
         show()
       } }, icon(Copy)),
       el('button', { type: 'button', title: 'Delete', 'aria-label': `Delete ${d.title}`,

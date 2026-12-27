@@ -10,7 +10,7 @@ test('a new A4 page fills the screen width and follows resizing', async ({ page 
   await page.setViewportSize({ width: 1000, height: 800 })
   await expect.poll(fill).toBeGreaterThan(0.95)
   await expect.poll(fill).toBeLessThanOrEqual(1)
-  await page.getByLabel('Zoom').selectOption('100')
+  await page.getByLabel('Zoom').selectOption('50')
   await expect.poll(fill).toBeLessThan(0.85)
   await menu(page, 'File', 'Page setup…')
   await expect(page.getByLabel('Paper size')).toHaveValue('A4')

@@ -15,7 +15,10 @@ export async function removeDocument(app, doc) {
     await deleteDocument(app.doc.id)
     await app.create()
     await app.showHome()
-  } else await deleteDocument(doc.id)
+  } else {
+    await deleteDocument(doc.id)
+    app.events.dispatchEvent(new Event('documents'))
+  }
   return true
 }
 

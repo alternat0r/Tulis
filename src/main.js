@@ -4,6 +4,7 @@ import { createEditor } from './editor/index.js'
 import { commands, matchesShortcut } from './core/registry.js'
 import { getDocument, listDocuments, newDocument, saveDocument } from './core/store.js'
 import { el, icon, toast } from './core/ui.js'
+import { registerFilesPane } from './features/files-pane.js'
 import { registerFileCommands } from './features/files.js'
 import { registerFindCommands } from './features/find.js'
 import { registerFormatCommands } from './features/format.js'
@@ -45,6 +46,7 @@ app.flush = () => {
         titleInput.value = app.doc.title
       }
       localStorage.setItem('tulis.last', app.doc.id)
+      app.events.dispatchEvent(new Event('saved'))
       if (!app.dirty) status.textContent = 'Saved on this device'
     } catch (error) {
       app.dirty = true
@@ -126,6 +128,7 @@ registerInsertCommands(app)
 registerCommentCommands(app)
 registerLayoutCommands(app)
 registerFindCommands(app)
+registerFilesPane(app)
 registerPaletteCommands()
 
 function mountEditor(content) {
