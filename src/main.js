@@ -5,6 +5,7 @@ import { commands, matchesShortcut } from './core/registry.js'
 import { getDocument, listDocuments, newDocument, saveDocument } from './core/store.js'
 import { el, icon, toast } from './core/ui.js'
 import { registerFileCommands } from './features/files.js'
+import { registerFindCommands } from './features/find.js'
 import { registerFormatCommands } from './features/format.js'
 import { insertImageFiles, registerInsertCommands } from './features/insert.js'
 import { registerCommentCommands } from './features/comments.js'
@@ -115,6 +116,7 @@ app.stage = el('main.stage', {}, app.pages)
 app.workspaceStart = el('div.side')
 app.side = el('div.side')
 app.statusbar = el('footer.statusbar', {}, status)
+app.workspace = el('div.workspace', {}, app.workspaceStart, app.stage, app.side)
 
 registerDocumentCommands(app)
 registerFileCommands(app)
@@ -122,6 +124,7 @@ registerFormatCommands(app)
 registerInsertCommands(app)
 registerCommentCommands(app)
 registerLayoutCommands(app)
+registerFindCommands(app)
 
 function mountEditor(content) {
   app.editor = createEditor(holder, app.extensions.map((make) => make()))
@@ -162,7 +165,7 @@ document.querySelector('#app').append(
     themeButton,
   ),
   toolbar.bar,
-  el('div.workspace', {}, app.workspaceStart, app.stage, app.side),
+  app.workspace,
   app.statusbar,
   home.node,
 )
