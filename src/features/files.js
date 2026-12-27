@@ -3,7 +3,7 @@ import { register } from '../core/registry.js'
 import { DEFAULT_SETTINGS, newDocument, saveDocument } from '../core/store.js'
 import { download, pickFile, toast } from '../core/ui.js'
 import { fromDocxHtml, fromMarkdown, fromText, sanitize, toHtmlFile, toMarkdown } from '../io/html.js'
-import { PAGE_SIZES } from './layout.js'
+import { PAGE_SIZES, pageDimensions } from './layout.js'
 
 const ACCEPT = '.tulis,.docx,.md,.markdown,.html,.htm,.txt'
 const MAX_IMPORT_BYTES = 40 * 1024 * 1024
@@ -54,6 +54,29 @@ async function readFile(file, schema) {
   }
 }
 
+async function loadImage(src) {
+  if (!src.startsWith('data:image/')) return null
+  const image = new Image()
+  image.src = src
+  try {
+    await image.decode()
+  } catch {
+    return null
+  }
+  let type = src.slice(11, src.indexOf(';')).replace('jpeg', 'jpg')
+  let url = src
+  if (!['png', 'jpg', 'gif', 'bmp'].includes(type)) {
+    const canvas = document.createElement('canvas')
+    canvas.width = image.naturalWidth
+    canvas.height = image.naturalHeight
+    canvas.getContext('2d').drawImage(image, 0, 0)
+    url = canvas.toDataURL('image/png')
+    type = 'png'
+  }
+  const data = Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), (c) => c.charCodeAt(0))
+  return { type, data, width: image.naturalWidth, height: image.naturalHeight }
+}
+
 export function registerFileCommands(app) {
   app.importFile = async (file) => {
     if (file.size > MAX_IMPORT_BYTES) return toast('That file is larger than 40 MB.', 'error')
@@ -91,6 +114,11 @@ export function registerFileCommands(app) {
         const file = await pickFile(ACCEPT)
         if (file) await app.importFile(file)
       } },
+    exporter('export-docx', 'Download as Word (.docx)', 'docx', async () => {
+      const { docxBlob } = await import('../io/docx.js')
+      return docxBlob({ ...app.doc, content: app.editor.getJSON() },
+        { pageSize: pageDimensions(app.doc.settings), loadImage })
+    }),
     exporter('export-tulis', 'Download as Tulis (.tulis)', 'tulis', () => {
       const { title, settings, comments } = app.doc
       return text(JSON.stringify({ format: 'tulis', version: 1, title, settings, comments, content: app.editor.getJSON() }), 'application/json')
