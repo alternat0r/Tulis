@@ -126,6 +126,10 @@ input, select, textarea { min-height: 32px; padding: 4px 8px; }
 .findbar input:not([type='checkbox']) { flex: 1; min-width: 0; }
 .findbar .check { margin: 0; font-size: 12px; }
 .findbar .count { font-size: 12px; color: var(--muted); }
+.palette-list { max-height: 45vh; overflow: auto; margin-top: 8px; }
+.palette-list button { display: flex; width: 100%; justify-content: space-between; border-color: transparent; font-weight: 500; }
+.palette-list kbd { color: var(--muted); font: 12px system-ui; }
+dialog input[type='search'] { width: 100%; }
 .painting .ProseMirror { cursor: copy; }
 /* No top margins anywhere, so page measurement never has to deal with collapsing. */
 .ProseMirror :is(p, ul, ol, blockquote, pre, h1, h2, h3, h4, h5, h6, hr, .tableWrapper, [data-resize-container], img) { margin: 0 0 6pt; }

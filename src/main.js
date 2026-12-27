@@ -11,6 +11,7 @@ import { insertImageFiles, registerInsertCommands } from './features/insert.js'
 import { registerCommentCommands } from './features/comments.js'
 import { registerDocumentCommands } from './features/documents.js'
 import { registerLayoutCommands } from './features/layout.js'
+import { registerPaletteCommands } from './features/palette.js'
 import { buildMenubar, buildToolbar } from './features/toolbar.js'
 import { createHome } from './features/home.js'
 
@@ -125,6 +126,7 @@ registerInsertCommands(app)
 registerCommentCommands(app)
 registerLayoutCommands(app)
 registerFindCommands(app)
+registerPaletteCommands()
 
 function mountEditor(content) {
   app.editor = createEditor(holder, app.extensions.map((make) => make()))
