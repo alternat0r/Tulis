@@ -212,6 +212,13 @@ addEventListener('beforeunload', (event) => {
 })
 document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && app.flush())
 
+// Offline support. The development server is left uncached.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch((error) => console.warn('Offline support unavailable', error))
+}
+// Ask the browser not to evict documents when disk space runs low.
+navigator.storage?.persist?.()
+
 async function start() {
   const last = localStorage.getItem('tulis.last')
   const doc = (last && (await getDocument(last))) || (await listDocuments())[0]
