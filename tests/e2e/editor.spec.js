@@ -35,7 +35,7 @@ test('text flows onto new pages and page setup changes the layout', async ({ pag
   // No paragraph may sit in a bottom or top margin, or in the gap between pages.
   const clashes = await page.evaluate(() => {
     const sheets = [...document.querySelectorAll('.sheet')].map((s) => s.getBoundingClientRect())
-    const margin = (25 * 96) / 25.4
+    const margin = ((25 * 96) / 25.4) * Number(document.querySelector('.pages').style.zoom)
     return [...document.querySelectorAll('.ProseMirror p')].map((p) => p.getBoundingClientRect())
       .filter((r) => !sheets.some((s) => r.top >= s.top + margin - 2 && r.bottom <= s.bottom - margin + 2)).length
   })

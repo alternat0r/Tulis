@@ -78,7 +78,7 @@ input, select, textarea { min-height: 32px; padding: 4px 8px; }
 .drop { min-height: 32px; width: 17px; padding: 0; border-color: transparent; }
 
 .workspace { display: flex; flex: 1; min-height: 0; position: relative; }
-.stage { flex: 1; min-width: 0; overflow: auto; padding: 22px 12px 60px; }
+.stage { flex: 1; min-width: 0; overflow: auto; scrollbar-gutter: stable; padding: 22px 12px 60px; }
 .side { display: flex; }
 .statusbar { display: flex; align-items: center; gap: 14px; padding: 4px 14px; border-top-width: 1px; font-size: 12px; color: var(--muted); }
 .statusbar .save-state { margin-right: auto; }

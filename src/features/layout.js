@@ -29,14 +29,15 @@ function printCss(settings) {
 
 export function registerLayoutCommands(app) {
   const narrow = matchMedia('(max-width: 820px)')
-  const view = { zoom: Number(localStorage.getItem('tulis.zoom')) || 100, web: false, outline: false, spell: true }
+  // 'fit' scales the page to the width available; a number is a fixed percentage.
+  const view = { zoom: Number(localStorage.getItem('tulis.zoom.v2')) || 'fit', web: false, outline: false, spell: true }
   const printStyle = el('style')
   const sheets = el('div.sheets', { 'aria-hidden': 'true' })
   const pageCount = el('span')
   const words = el('button', { type: 'button', title: 'Word count', onclick: () => showCount() })
   const outline = el('nav.outline', { hidden: true, 'aria-label': 'Outline' })
-  const zoom = el('select', { 'aria-label': 'Zoom', onchange: () => setZoom(Number(zoom.value)) },
-    ZOOMS.map((z) => el('option', { value: z }, `${z}%`)))
+  const zoom = el('select', { 'aria-label': 'Zoom', onchange: () => setZoom(zoom.value === 'fit' ? 'fit' : Number(zoom.value)) },
+    el('option', { value: 'fit' }, 'Fit width'), ZOOMS.map((z) => el('option', { value: z }, `${z}%`)))
   let pages = 1
 
   const paged = () => !view.web && !narrow.matches
@@ -61,6 +62,22 @@ export function registerLayoutCommands(app) {
       el('span', {}, footer), el('span', {}, pageNumbers ? String(i + 1) : '')))))
   }
 
+  let scale = 100
+  function applyZoom() {
+    if (!app.doc) return
+    const [w] = pageDimensions(app.doc.settings)
+    let next = view.zoom
+    if (next === 'fit') {
+      const style = getComputedStyle(app.stage)
+      const room = app.stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      next = paged() && room > 0 ? Math.min(200, Math.max(30, (room / (w * PX_PER_MM)) * 100)) : 100
+    }
+    scale = next
+    app.pages.style.zoom = next / 100
+    zoom.value = String(view.zoom)
+  }
+  new ResizeObserver(() => requestAnimationFrame(applyZoom)).observe(app.stage)
+
   function apply() {
     const { settings } = app.doc
     const [w, h] = pageDimensions(settings)
@@ -68,9 +85,8 @@ export function registerLayoutCommands(app) {
     style.width = paged() ? `${w}mm` : ''
     style.setProperty('--ph', `${h}mm`)
     for (const side of ['top', 'right', 'bottom', 'left']) style.setProperty(`--m-${side}`, `${settings.margins[side]}mm`)
-    style.zoom = view.zoom / 100
-    zoom.value = String(view.zoom)
     document.body.classList.toggle('web-layout', !paged())
+    applyZoom()
     printStyle.textContent = printCss(settings)
     const dom = app.editor.view.dom
     dom.lang = settings.language
@@ -79,8 +95,8 @@ export function registerLayoutCommands(app) {
   }
 
   function setZoom(value) {
-    view.zoom = Math.min(200, Math.max(50, value))
-    localStorage.setItem('tulis.zoom', view.zoom)
+    view.zoom = value === 'fit' ? value : Math.round(Math.min(200, Math.max(50, value)))
+    localStorage.setItem('tulis.zoom.v2', view.zoom)
     apply()
   }
 
@@ -172,9 +188,11 @@ export function registerLayoutCommands(app) {
         app.touch()
         apply()
       } },
-    { id: 'zoom-in', label: 'Zoom in', menu: 'View', shortcut: 'Mod+Alt+=', run: () => setZoom(view.zoom + 10) },
-    { id: 'zoom-out', label: 'Zoom out', menu: 'View', shortcut: 'Mod+Alt+-', run: () => setZoom(view.zoom - 10) },
+    { id: 'zoom-in', label: 'Zoom in', menu: 'View', shortcut: 'Mod+Alt+=', run: () => setZoom(scale + 10) },
+    { id: 'zoom-out', label: 'Zoom out', menu: 'View', shortcut: 'Mod+Alt+-', run: () => setZoom(scale - 10) },
     { id: 'zoom-reset', label: 'Actual size', menu: 'View', run: () => setZoom(100) },
+    { id: 'zoom-fit', label: 'Fit page to width', menu: 'View', active: () => view.zoom === 'fit',
+      run: () => setZoom('fit') },
     { id: 'web-layout', label: 'Web layout (no pages)', menu: 'View', active: () => view.web,
       run: toggle('web', apply) },
     { id: 'outline', label: 'Outline', icon: ListTree, menu: 'View', shortcut: 'Mod+Alt+O',
