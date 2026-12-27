@@ -43,7 +43,11 @@ export function createHome(app) {
   const back = el('button.close', { type: 'button', title: 'Back to editor', 'aria-label': 'Back to editor',
     onclick: () => { node.hidden = true } }, icon(X))
 
+  const batik = el('div.batik', { 'aria-hidden': 'true' },
+    el('i.flora.left'), el('i.flora.right'), el('i.border'))
+
   const node = el('section.home', { hidden: true, 'aria-label': 'Documents' },
+    batik,
     el('div.card', {},
       back,
       el('h1', {}, el('span', {}, 'Write, '), el('span', {}, 'Offline, '), el('span', {}, 'Private')),

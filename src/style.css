@@ -221,7 +221,16 @@ dialog input[type='search'] { width: 100%; }
 
 /* Home */
 .home { position: fixed; inset: 0; z-index: 20; overflow: auto; padding: 40px 14px; background: var(--bg); }
-.card { position: relative; max-width: 850px; margin: 0 auto; padding: 32px 28px; background: var(--paper); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 14px 40px var(--shadow); }
+.card { position: relative; z-index: 1; max-width: 850px; margin: 0 auto 40px; padding: 32px 28px; background: var(--paper); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 14px 40px var(--shadow); }
+/* Batik motifs stay put while the list scrolls over them. */
+.batik { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.batik i { position: absolute; display: block; }
+.batik .flora { width: clamp(200px, 27vw, 440px); aspect-ratio: 440 / 640; background: url('./assets/batik-flora.svg') center / contain no-repeat; opacity: 0.7; }
+.batik .flora.left { top: 0; left: 0; }
+.batik .flora.right { right: 0; bottom: 48px; transform: rotate(180deg); }
+.batik .border { left: 0; right: 0; bottom: 0; height: 52px; background: url('./assets/batik-border.svg') repeat-x bottom / auto 52px; opacity: 0.75; }
+:root[data-theme='dark'] .batik .flora, :root[data-theme='dark'] .batik .border { opacity: 0.42; }
+@media (max-width: 900px) { .batik .flora { opacity: 0.35; } :root[data-theme='dark'] .batik .flora { opacity: 0.25; } }
 .card .close { position: absolute; top: 14px; right: 14px; }
 .home h1 { margin: 0; text-align: center; font-size: clamp(30px, 6vw, 54px); line-height: 1.15; }
 .home h1 span:nth-child(1) { color: var(--accent); }

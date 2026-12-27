@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 (2026-12-27)
+
+- A Malaysian batik background on the documents screen: bunga raya, curling vines and a pucuk rebung border.
+
 ## 0.3.2 (2026-12-27)
 
 - Fixed: opening a document left an empty "Untitled document" behind. Unused blank documents are now discarded, including ones left by earlier versions.
