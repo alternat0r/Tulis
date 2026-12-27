@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 (2026-12-27)
+
+- The Files pane lists only the documents that are open. The others stay on the documents screen.
+
 ## 0.6.0 (2026-12-27)
 
 - Drag documents onto the window to open them, with a hint while dragging and a drop area on the documents screen.

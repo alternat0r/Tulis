@@ -110,10 +110,10 @@ export function registerFilesPane(app) {
     const turn = ++drawing
     const documents = await listDocuments()
     if (turn !== drawing) return
-    // Order by creation, so files do not jump around while being edited.
-    documents.sort((a, b) => b.createdAt - a.createdAt)
+    // Only what is open, in tab order. The rest is reached from the documents screen.
+    const opened = app.tabs.map((tab) => documents.find((d) => d.id === tab.doc.id)).filter(Boolean)
     const scroll = list.scrollTop
-    list.replaceChildren(...documents.map(item))
+    list.replaceChildren(...opened.map(item))
     drawPages()
     list.scrollTop = scroll
   }
@@ -126,7 +126,7 @@ export function registerFilesPane(app) {
     app.refresh()
   }
 
-  for (const type of ['open', 'saved', 'documents']) app.events.addEventListener(type, draw)
+  for (const type of ['open', 'saved', 'documents', 'tabs']) app.events.addEventListener(type, draw)
 
   register({ id: 'files-pane', label: 'Files panel', icon: PanelLeft, menu: 'View', shortcut: 'Mod+Alt+P',
     active: () => visible, run: () => show(!visible) })
