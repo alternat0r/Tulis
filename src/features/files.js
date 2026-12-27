@@ -1,12 +1,14 @@
-import { FileUp } from 'lucide'
+import { FileDown, FileUp } from 'lucide'
 import { register } from '../core/registry.js'
 import { DEFAULT_SETTINGS, newDocument, saveDocument } from '../core/store.js'
-import { pickFile, toast } from '../core/ui.js'
-import { fromDocxHtml, fromMarkdown, fromText, sanitize } from '../io/html.js'
+import { download, pickFile, toast } from '../core/ui.js'
+import { fromDocxHtml, fromMarkdown, fromText, sanitize, toHtmlFile, toMarkdown } from '../io/html.js'
 import { PAGE_SIZES } from './layout.js'
 
 const ACCEPT = '.tulis,.docx,.md,.markdown,.html,.htm,.txt'
 const MAX_IMPORT_BYTES = 40 * 1024 * 1024
+
+const fileName = (title, ext) => `${title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_').slice(0, 100) || 'document'}.${ext}`
 
 /** Accepts only known settings with sane values from an imported file. */
 function cleanSettings(input = {}) {
@@ -70,12 +72,34 @@ export function registerFileCommands(app) {
     }
   }
 
+  const exporter = (id, label, ext, make) => ({
+    id, label, icon: FileDown, menu: 'File',
+    run: async () => {
+      try {
+        const blob = await make()
+        download(blob, fileName(app.doc.title, ext))
+      } catch (error) {
+        toast(`Export failed: ${error.message}`, 'error')
+      }
+    },
+  })
+  const text = (value, type) => new Blob([value], { type: `${type};charset=utf-8` })
+
   register(
     { id: 'import', label: 'Open a file…', icon: FileUp, shortcut: 'Mod+O', menu: 'File',
       run: async () => {
         const file = await pickFile(ACCEPT)
         if (file) await app.importFile(file)
       } },
+    exporter('export-tulis', 'Download as Tulis (.tulis)', 'tulis', () => {
+      const { title, settings, comments } = app.doc
+      return text(JSON.stringify({ format: 'tulis', version: 1, title, settings, comments, content: app.editor.getJSON() }), 'application/json')
+    }),
+    exporter('export-html', 'Download as web page (.html)', 'html', () =>
+      text(toHtmlFile(app.editor.getHTML(), app.doc.title, app.doc.settings.language), 'text/html')),
+    exporter('export-md', 'Download as Markdown (.md)', 'md', () => text(toMarkdown(app.editor.getHTML()), 'text/markdown')),
+    exporter('export-txt', 'Download as plain text (.txt)', 'txt', () =>
+      text(app.editor.getText({ blockSeparator: '\n' }), 'text/plain')),
   )
 
   // Dropping a document anywhere opens it; image drops are handled by the editor.
