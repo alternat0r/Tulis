@@ -1,0 +1,45 @@
+import { expect, test } from '@playwright/test'
+import { menu, start } from './helpers.js'
+
+test('a saved version can be restored', async ({ page }) => {
+  const errors = await start(page)
+  await page.keyboard.type('first draft')
+  await menu(page, 'File', 'Save version…')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.locator('.ProseMirror').click()
+  await page.keyboard.press('Control+a')
+  await page.keyboard.type('rewritten')
+  await menu(page, 'File', 'Version history…')
+  await page.getByRole('dialog').getByRole('button', { name: 'Restore' }).click()
+  await expect(page.locator('.ProseMirror')).toHaveText('first draft')
+  expect(errors).toEqual([])
+})
+
+test('documents can be copied, searched and deleted', async ({ page }) => {
+  const errors = await start(page)
+  await page.getByLabel('Document title').fill('Keeper')
+  await page.getByRole('button', { name: 'Documents' }).click()
+  const home = page.getByRole('region', { name: 'Documents' })
+  await home.getByRole('button', { name: 'Copy Keeper' }).click()
+  await home.getByLabel('Search documents').fill('copy')
+  await expect(home.locator('li b')).toHaveText(['Keeper (copy)'])
+  await home.getByRole('button', { name: 'Delete Keeper (copy)' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+  await expect(home.locator('li')).toHaveText('No matching documents.')
+  expect(errors).toEqual([])
+})
+
+test('edits from two tabs are both kept', async ({ page, context }) => {
+  await start(page)
+  await page.keyboard.type('base')
+  await expect(page.locator('.save-state')).toHaveText('Saved on this device')
+  const other = await context.newPage()
+  await other.goto('/')
+  await expect(other.locator('.ProseMirror')).toHaveText('base')
+  await other.locator('.ProseMirror').click()
+  await other.keyboard.press('End')
+  await other.keyboard.type(' from tab two')
+  await expect(other.locator('.save-state')).toHaveText('Saved on this device')
+  await page.keyboard.type(' from tab one')
+  await expect(page.getByLabel('Document title')).toHaveValue('Untitled document (conflicted copy)')
+})
