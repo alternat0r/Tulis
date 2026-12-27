@@ -48,6 +48,7 @@ test('text flows onto new pages and page setup changes the layout', async ({ pag
   await expect(page.locator('.sheet')).toHaveCount(3)
   await expect(page.locator('.running.head').first()).toHaveText('Draft')
   await page.emulateMedia({ media: 'print' })
+  await page.waitForTimeout(300) // give a stray re-layout the chance to happen
   const pdf = await page.pdf({ preferCSSPageSize: true })
   expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g).length).toBe(3)
   expect(errors).toEqual([])

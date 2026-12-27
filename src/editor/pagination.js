@@ -103,7 +103,8 @@ export const Pagination = Extension.create({
           let frame = 0
           const run = () => {
             frame = 0
-            if (view.isDestroyed || view.composing) return
+            // Print styles collapse the page layout; re-measuring then would move the breaks.
+            if (view.isDestroyed || view.composing || matchMedia('print').matches) return
             const geometry = options.geometry()
             const { spacers, pages } = geometry ? paginate(measure(view), geometry) : { spacers: [], pages: 1 }
             const signature = spacers.map((s) => `${s.pos}:${s.height}`).join()
