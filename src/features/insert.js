@@ -86,7 +86,7 @@ export function registerInsertCommands(app) {
         const file = await pickFile('image/png,image/jpeg,image/gif,image/webp,image/bmp')
         if (file) await insertImageFiles(app.editor, [file])
       } },
-    { id: 'image-crop', label: 'Crop image…', icon: Crop, menu: 'Format', contextual: true,
+    { id: 'image-crop', label: 'Crop image…', short: 'Crop…', icon: Crop, menu: 'Format', submenu: 'Image', contextual: true,
       enabled: () => app.editor.isActive('image'),
       run: async () => {
         const { src, width } = app.editor.getAttributes('image')
@@ -103,11 +103,11 @@ export function registerInsertCommands(app) {
         }).run()
       } },
     ...['left', 'center', 'right'].map((value) => ({
-      id: `image-${value}`, label: `Image: align ${value}`, menu: 'Format',
+      id: `image-${value}`, label: `Image: align ${value}`, short: `Align ${value}`, menu: 'Format', submenu: 'Image',
       enabled: () => app.editor.isActive('image'),
       run: () => chain().updateAttributes('image', { align: value }).run(),
     })),
-    { id: 'image-alt', label: 'Image: alternative text…', menu: 'Format',
+    { id: 'image-alt', label: 'Image: alternative text…', short: 'Alternative text…', menu: 'Format', submenu: 'Image',
       enabled: () => app.editor.isActive('image'),
       run: async () => {
         const values = await dialog({ title: 'Alternative text',

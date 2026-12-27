@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 (2026-12-27)
+
+- The Format menu is arranged in groups, with submenus for text, alignment, lists, indent and spacing, and images.
+
 ## 0.7.0 (2026-12-27)
 
 - Right-click a tab to close it, close the others, close those to its right, or close all.

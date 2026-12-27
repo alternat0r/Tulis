@@ -10,12 +10,12 @@ export function registerFormatCommands(app) {
   const editor = () => app.editor
   const chain = () => editor().chain().focus()
   const mark = (id, label, icon, name, toggle, shortcut) => ({
-    id, label, icon, shortcut, menu: 'Format', native: true,
+    id, label, icon, shortcut, menu: 'Format', submenu: 'Text', native: true,
     run: () => chain()[toggle]().run(),
     active: () => editor().isActive(name),
   })
   const align = (value, label, icon, shortcut) => ({
-    id: `align-${value}`, label, icon, shortcut, menu: 'Format', native: true,
+    id: `align-${value}`, label, icon, shortcut, menu: 'Format', submenu: 'Align', native: true,
     run: () => chain().setTextAlign(value).run(),
     active: () => editor().isActive({ textAlign: value }),
   })
@@ -66,26 +66,26 @@ export function registerFormatCommands(app) {
     align('center', 'Align center', AlignCenter, 'Mod+Shift+E'),
     align('right', 'Align right', AlignRight, 'Mod+Shift+R'),
     align('justify', 'Justify', AlignJustify, 'Mod+Shift+J'),
-    { id: 'bullet-list', label: 'Bulleted list', icon: List, menu: 'Format', shortcut: 'Mod+Shift+8',
+    { id: 'bullet-list', label: 'Bulleted list', icon: List, menu: 'Format', submenu: 'Lists', shortcut: 'Mod+Shift+8',
       native: true, run: () => chain().toggleBulletList().run(), active: () => editor().isActive('bulletList') },
-    { id: 'ordered-list', label: 'Numbered list', icon: ListOrdered, menu: 'Format', shortcut: 'Mod+Shift+7',
+    { id: 'ordered-list', label: 'Numbered list', icon: ListOrdered, menu: 'Format', submenu: 'Lists', shortcut: 'Mod+Shift+7',
       native: true, run: () => chain().toggleOrderedList().run(), active: () => editor().isActive('orderedList') },
-    { id: 'task-list', label: 'Checklist', icon: ListChecks, menu: 'Format', shortcut: 'Mod+Shift+9',
+    { id: 'task-list', label: 'Checklist', icon: ListChecks, menu: 'Format', submenu: 'Lists', shortcut: 'Mod+Shift+9',
       native: true, run: () => chain().toggleTaskList().run(), active: () => editor().isActive('taskList') },
-    { id: 'outdent', label: 'Decrease indent', icon: IndentDecrease, menu: 'Format',
+    { id: 'outdent', label: 'Decrease indent', icon: IndentDecrease, menu: 'Format', submenu: 'Indent and spacing',
       run: () => {
         const list = ['listItem', 'taskItem'].find((t) => editor().isActive(t))
         return list ? chain().liftListItem(list).run() : chain().outdent().run()
       } },
-    { id: 'indent', label: 'Increase indent', icon: IndentIncrease, menu: 'Format',
+    { id: 'indent', label: 'Increase indent', icon: IndentIncrease, menu: 'Format', submenu: 'Indent and spacing',
       run: () => {
         const list = ['listItem', 'taskItem'].find((t) => editor().isActive(t))
         return list ? chain().sinkListItem(list).run() : chain().indent().run()
       } },
-    { id: 'first-line', label: 'First-line indent', menu: 'Format',
+    { id: 'first-line', label: 'First-line indent', menu: 'Format', submenu: 'Indent and spacing',
       active: () => editor().isActive({ firstLine: true }),
       run: () => chain().setBlockAttribute('firstLine', !editor().isActive({ firstLine: true })).run() },
-    { id: 'paragraph-spacing', label: 'Paragraph spacing…', menu: 'Format',
+    { id: 'paragraph-spacing', label: 'Paragraph spacing…', menu: 'Format', submenu: 'Indent and spacing',
       run: async () => {
         const current = editor().getAttributes(editor().isActive('heading') ? 'heading' : 'paragraph')
         const values = await dialog({

@@ -40,3 +40,30 @@ test('the submenu stays on screen on a phone', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'Word (.docx)' }).click()
   expect((await download).suggestedFilename()).toMatch(/\.docx$/)
 })
+
+test('the Format menu keeps related choices together', async ({ page }) => {
+  const errors = await start(page)
+  await page.keyboard.type('hello')
+  await page.keyboard.press('Control+a')
+  const openFormat = () => page.locator('.menubar').getByRole('button', { name: 'Format', exact: true }).click()
+  await openFormat()
+  const top = page.getByRole('menu').first()
+  await expect(top.locator(':scope > hr')).toHaveCount(3)
+  // With no image selected there is nothing for the image choices to act on.
+  await expect(page.getByRole('menuitem', { name: 'Image' })).toBeDisabled()
+
+  // Only one submenu at a time.
+  await page.getByRole('menuitem', { name: 'Text' }).hover()
+  await expect(page.getByRole('menu', { name: 'Text' }).getByRole('menuitem')).toHaveCount(7)
+  await page.getByRole('menuitem', { name: 'Align' }).hover()
+  await expect(page.getByRole('menu', { name: 'Align' })).toBeVisible()
+  await expect(page.getByRole('menu', { name: 'Text' })).toBeHidden()
+  await page.getByRole('menuitem', { name: 'Center' }).click()
+  await expect(page.locator('.ProseMirror p')).toHaveCSS('text-align', 'center')
+
+  await openFormat()
+  await page.getByRole('menuitem', { name: 'Lists' }).click()
+  await page.getByRole('menuitem', { name: 'Bulleted list' }).click()
+  await expect(page.locator('.ProseMirror ul li')).toHaveText('hello')
+  expect(errors).toEqual([])
+})

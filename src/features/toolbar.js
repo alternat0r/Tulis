@@ -1,4 +1,6 @@
-import { Baseline, ChevronDown, ChevronRight, FileDown, Highlighter } from 'lucide'
+import {
+  AlignLeft, Baseline, ChevronDown, ChevronRight, FileDown, Highlighter, Image, IndentIncrease, List, Type,
+} from 'lucide'
 import { commands, MENUS, shortcutLabel } from '../core/registry.js'
 import { el, icon } from '../core/ui.js'
 
@@ -30,8 +32,16 @@ const MENU_GROUPS = {
     ['@Download as', 'page-setup', 'print'],
     ['close-tab', 'delete-document'],
   ],
+  Format: [
+    ['format-painter', 'clear-format'],
+    ['@Text', '@Align', '@Lists', '@Indent and spacing'],
+    ['quote', 'code-block'],
+    ['@Image'],
+  ],
 }
-const SUBMENU_ICONS = { 'Download as': FileDown }
+const SUBMENU_ICONS = {
+  'Download as': FileDown, Text: Type, Align: AlignLeft, Lists: List, 'Indent and spacing': IndentIncrease, Image,
+}
 // Time to cross other items on the way from a submenu's name to its contents.
 const SUBMENU_LINGER = 250
 
@@ -43,7 +53,10 @@ function run(command) {
 export function buildMenubar() {
   const bar = el('nav.menubar', { 'aria-label': 'Menus' })
   let open = null
+  // The `toggle` of the submenu on show, so that opening another can shut it.
+  let openSubmenu = null
   const close = () => {
+    openSubmenu?.(false)
     open?.list.remove()
     open?.button.setAttribute('aria-expanded', 'false')
     open = null
@@ -59,8 +72,17 @@ export function buildMenubar() {
     const panel = el('div.menu', { role: 'menu', 'aria-label': label, hidden: true },
       members.map((c) => item(c, c.short)))
     let timer = 0
+    const later = (value) => {
+      clearTimeout(timer)
+      timer = setTimeout(() => toggle(value), SUBMENU_LINGER)
+    }
     const toggle = (value) => {
       clearTimeout(timer)
+      if (value) {
+        if (trigger.disabled) return
+        if (openSubmenu && openSubmenu !== toggle) openSubmenu(false)
+        openSubmenu = toggle
+      } else if (openSubmenu === toggle) openSubmenu = null
       panel.hidden = !value
       trigger.setAttribute('aria-expanded', String(value))
       if (!value) return
@@ -80,6 +102,7 @@ export function buildMenubar() {
     }
     const trigger = el('button', {
       type: 'button', role: 'menuitem', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+      disabled: members.every((c) => c.enabled && !c.enabled()),
       onclick: () => toggle(true),
       onkeydown: (e) => {
         if (e.key !== 'ArrowRight') return
@@ -94,8 +117,9 @@ export function buildMenubar() {
       trigger.focus()
     })
     return el('div.menu-sub', {
-      onmouseenter: () => toggle(true),
-      onmouseleave: () => { timer = setTimeout(() => toggle(false), SUBMENU_LINGER) },
+      // With another submenu open, wait: the pointer may only be passing through.
+      onmouseenter: () => (openSubmenu && openSubmenu !== toggle ? later(true) : toggle(true)),
+      onmouseleave: () => later(false),
     }, trigger, panel)
   }
 
