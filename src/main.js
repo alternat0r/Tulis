@@ -4,6 +4,7 @@ import { createEditor } from './editor/index.js'
 import { commands, matchesShortcut } from './core/registry.js'
 import { getDocument, listDocuments, newDocument, saveDocument } from './core/store.js'
 import { el, icon, toast } from './core/ui.js'
+import { registerFileCommands } from './features/files.js'
 import { registerFormatCommands } from './features/format.js'
 import { insertImageFiles, registerInsertCommands } from './features/insert.js'
 import { registerCommentCommands } from './features/comments.js'
@@ -116,6 +117,7 @@ app.side = el('div.side')
 app.statusbar = el('footer.statusbar', {}, status)
 
 registerDocumentCommands(app)
+registerFileCommands(app)
 registerFormatCommands(app)
 registerInsertCommands(app)
 registerCommentCommands(app)
@@ -166,6 +168,7 @@ document.querySelector('#app').append(
 )
 paintTheme()
 
+// Capture phase, so this runs before the editor's own drop handling.
 app.stage.addEventListener('drop', (event) => {
   const files = [...(event.dataTransfer?.files ?? [])].filter((f) => f.type.startsWith('image/'))
   if (!files.length) return
