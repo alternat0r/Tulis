@@ -24,6 +24,13 @@ function cleanSettings(input = {}) {
   return out
 }
 
+/** Drops malformed comment threads from an imported file. */
+function cleanComments(input) {
+  const entry = (item) => ({ text: String(item?.text ?? ''), at: Number(item?.at) || 0 })
+  return Object.fromEntries(Object.entries(input ?? {}).filter(([, t]) => typeof t?.text === 'string').map(([id, t]) =>
+    [id, { ...entry(t), resolved: !!t.resolved, replies: Array.isArray(t.replies) ? t.replies.map(entry) : [] }]))
+}
+
 /** Reads a file into { title, content (HTML or JSON), settings?, comments? }. */
 async function readFile(file, schema) {
   const [, title, ext = ''] = file.name.match(/^(.*?)(?:\.([^.]*))?$/)
@@ -33,7 +40,7 @@ async function readFile(file, schema) {
       if (data.format !== 'tulis') throw new Error('not a Tulis document')
       schema.nodeFromJSON(data.content).check()
       return { title: String(data.title || title), content: data.content,
-        settings: cleanSettings(data.settings), comments: data.comments ?? {} }
+        settings: cleanSettings(data.settings), comments: cleanComments(data.comments) }
     }
     case 'docx': {
       const { default: mammoth } = await import('mammoth')

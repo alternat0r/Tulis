@@ -16,6 +16,20 @@ test('a hostile import cannot run script', async ({ page }) => {
   expect(errors.filter((e) => !e.includes('x:'))).toEqual([])
 })
 
+test('malformed comment data in a file is dropped', async ({ page }) => {
+  const errors = await start(page)
+  const text = (value, id) => ({ type: 'text', text: value, marks: [{ type: 'comment', attrs: { id } }] })
+  await open(page, 'odd.tulis', Buffer.from(JSON.stringify({ format: 'tulis', title: 'odd',
+    comments: { a: null, b: { text: 'kept', replies: 'nope' } },
+    content: { type: 'doc', content: [{ type: 'paragraph', content: [text('one ', 'a'), text('two', 'b')] }] } })))
+  await expect(page.getByLabel('Document title')).toHaveValue('odd')
+  await page.keyboard.press('Control+Shift+P')
+  await page.getByLabel('Command', { exact: true }).fill('comments panel')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('complementary', { name: 'Comments' }).locator('article')).toHaveCount(1)
+  expect(errors).toEqual([])
+})
+
 test('a Markdown file opens as a formatted document', async ({ page }) => {
   await start(page)
   await open(page, 'notes.md', Buffer.from('# Title\n\n- [x] done\n\n| A |\n|---|\n| 1 |\n'))
