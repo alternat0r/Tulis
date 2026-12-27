@@ -1,6 +1,7 @@
 import {
   Asterisk, CalendarDays, Crop, Image as ImageIcon, Link2, Minus, Omega, SeparatorHorizontal, Smile, TableOfContents,
 } from 'lucide'
+import { closeHistory } from '@tiptap/pm/history'
 import { register } from '../core/registry.js'
 import { cropImage } from './crop.js'
 import { confirmLargeFile, dialog, el, pickFile, toast } from '../core/ui.js'
@@ -93,7 +94,8 @@ export function registerInsertCommands(app) {
         if (!src.startsWith('data:')) return toast('Only images stored in the document can be cropped.', 'error')
         const cropped = await cropImage(src)
         if (!cropped || cropped.src === src) return
-        app.editor.chain().focus().setNodeSelection(from).updateAttributes('image', {
+        // Its own undo step, so undoing a crop never takes the image with it.
+        app.editor.chain().focus().command(({ tr }) => !!closeHistory(tr)).setNodeSelection(from).updateAttributes('image', {
           src: cropped.src,
           // Keep the scale the user chose; the height follows from the new shape.
           width: width ? Math.round(width * cropped.fraction) : null,
