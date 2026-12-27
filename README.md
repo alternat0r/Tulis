@@ -3,6 +3,8 @@
 A word processor that runs entirely in your browser. *Tulis* is Malay for "write".
 Documents are stored on your device and are never uploaded.
 
+**Use it now: <https://alternat0r.github.io/Tulis/>**
+
 ## Features
 
 - **Formatting:** headings, fonts, sizes, bold, italic, underline, strikethrough, sub/superscript,
@@ -43,11 +45,10 @@ npm run build      # static site in dist/
 
 ## Deploy to GitHub Pages
 
-1. In the repository, open **Settings › Pages** and set **Source** to **GitHub Actions**.
-   Pages for a private repository needs a paid GitHub plan; otherwise make the repository public.
-2. Open **Actions › Deploy to GitHub Pages › Run workflow**.
+Open **Actions › Deploy to GitHub Pages › Run workflow** to publish the latest `main`. Pushing alone
+does not update the site.
 
-The site is served at `https://<user>.github.io/Tulis/`.
+In a fork, first set **Settings › Pages › Source** to **GitHub Actions**.
 
 ## Code layout
 
