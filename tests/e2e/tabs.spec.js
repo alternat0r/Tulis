@@ -52,7 +52,7 @@ test('several files open at once, each in its own tab', async ({ page }) => {
   await menu(page, 'File', 'Open a file…')
   await (await chooser).setFiles(['alpha', 'beta'].map((name) =>
     ({ name: `${name}.txt`, mimeType: 'text/plain', buffer: Buffer.from(`text of ${name}`) })))
-  await expect(page.getByRole('tab')).toHaveText(['Untitled document', 'alpha', 'beta'])
+  await expect(page.getByRole('tab')).toHaveText(['alpha', 'beta'])
   await page.getByRole('tab', { name: 'alpha' }).click()
   await expect(page.locator('.ProseMirror')).toHaveText('text of alpha')
   expect(errors).toEqual([])

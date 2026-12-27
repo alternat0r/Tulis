@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2 (2026-12-27)
+
+- Fixed: opening a document left an empty "Untitled document" behind. Unused blank documents are now discarded, including ones left by earlier versions.
+
 ## 0.3.1 (2026-12-27)
 
 - Fixed: the left pane showed only the first page of the open document. It now shows every page; click one to go to it.

@@ -28,6 +28,17 @@ export function newDocument(title = 'Untitled document', content = '<p></p>') {
   }
 }
 
+/**
+ * A new, blank document that was never edited, so discarding it loses nothing.
+ * Anything typed, renamed or set up raises `rev` above that of the first save.
+ */
+export function isUntouched(doc) {
+  if (doc.rev > 1 || doc.title !== 'Untitled document' || Object.keys(doc.comments ?? {}).length) return false
+  if (typeof doc.content === 'string') return doc.content === '<p></p>'
+  const [first, ...rest] = doc.content?.content ?? []
+  return !rest.length && first?.type === 'paragraph' && !first.content
+}
+
 export const getDocument = (id) => get(id, docs)
 
 export async function listDocuments() {

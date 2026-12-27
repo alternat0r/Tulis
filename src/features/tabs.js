@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, Plus, X } from 'lucide'
 import { commands, register } from '../core/registry.js'
-import { getDocument, listDocuments, newDocument } from '../core/store.js'
+import { deleteDocument, getDocument, isUntouched, listDocuments, newDocument } from '../core/store.js'
 import { el, icon } from '../core/ui.js'
 
 const OPEN_KEY = 'tulis.tabs'
@@ -64,10 +64,24 @@ export function registerTabs(app, { mountEditor, onActivate, onEmpty }) {
     requestAnimationFrame(() => requestAnimationFrame(() => { app.stage.scrollTop = top }))
   }
 
+  /** Deletes blank documents other than `keep`, closing their tabs. */
+  async function discardUntouched(keep) {
+    const blanks = (await listDocuments()).filter((d) => d.id !== keep.doc.id && isUntouched(d))
+    for (const blank of blanks) {
+      const index = app.tabs.findIndex((t) => t.doc.id === blank.id)
+      if (index !== -1) app.tabs.splice(index, 1)[0].editor?.destroy()
+      await deleteDocument(blank.id)
+    }
+    if (!blanks.length) return
+    render()
+    app.events.dispatchEvent(new Event('documents'))
+  }
+
   app.open = async (doc) => {
     await app.flush()
     const stored = (await getDocument(doc.id)) ?? doc
     let tab = app.tabs.find((t) => t.doc.id === doc.id)
+    const added = !tab
     if (!tab) app.tabs.push((tab = { doc: stored }))
     else if (tab.doc.rev !== stored.rev) {
       // Changed somewhere else since this tab loaded it.
@@ -76,6 +90,8 @@ export function registerTabs(app, { mountEditor, onActivate, onEmpty }) {
     } else if (tab.doc === app.doc && tab.editor === app.editor) return onActivate({ unchanged: true })
     localStorage.setItem(LAST_KEY, tab.doc.id)
     show(tab)
+    // Opening a real document should not leave an unused blank one beside it.
+    if (added && !isUntouched(tab.doc)) await discardUntouched(tab)
   }
 
   app.closeTab = async (tab) => {
@@ -86,13 +102,18 @@ export function registerTabs(app, { mountEditor, onActivate, onEmpty }) {
     if (index === -1) return
     const wasActive = tab.doc === app.doc
     app.tabs.splice(index, 1)
-    if (!wasActive) {
+    if (wasActive) {
+      const next = app.tabs[Math.min(index, app.tabs.length - 1)]
+      if (next) await app.open(next.doc)
+      else showNothing()
+    } else {
       tab.editor?.destroy()
-      return render()
+      render()
     }
-    const next = app.tabs[Math.min(index, app.tabs.length - 1)]
-    if (next) await app.open(next.doc)
-    else showNothing()
+    if (isUntouched(tab.doc)) {
+      await deleteDocument(tab.doc.id)
+      app.events.dispatchEvent(new Event('documents'))
+    }
   }
 
   /** No tabs: an unsaved stand-in document sits behind the documents screen. */
@@ -104,7 +125,13 @@ export function registerTabs(app, { mountEditor, onActivate, onEmpty }) {
 
   app.restoreTabs = async () => {
     const saved = JSON.parse(localStorage.getItem(OPEN_KEY) ?? 'null')
-    const documents = await listDocuments()
+    let documents = await listDocuments()
+    // Clear out blank documents that are no longer open, such as those left by earlier versions.
+    if (documents.some((d) => !isUntouched(d))) {
+      const leftover = documents.filter((d) => isUntouched(d) && !saved?.includes(d.id))
+      for (const blank of leftover) await deleteDocument(blank.id)
+      documents = documents.filter((d) => !leftover.includes(d))
+    }
     // Before tabs existed, only the last document was remembered.
     const ids = saved ?? [localStorage.getItem(LAST_KEY) ?? documents[0]?.id]
     app.tabs.push(...ids.map((id) => documents.find((d) => d.id === id)).filter(Boolean).map((doc) => ({ doc })))
