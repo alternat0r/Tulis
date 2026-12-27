@@ -15,6 +15,30 @@ test('a saved version can be restored', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
+test('versions are numbered, can be opened as a copy and removed', async ({ page }) => {
+  const errors = await start(page)
+  const badge = page.locator('.statusbar').getByRole('button', { name: /version/i })
+  await expect(badge).toHaveText('No versions')
+  for (const [n, text] of [[1, 'one'], [2, 'one two']]) {
+    await page.locator('.ProseMirror').click()
+    await page.keyboard.press('Control+a')
+    await page.keyboard.type(text)
+    await page.keyboard.press('Control+s')
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    await expect(badge).toHaveText(`Version ${n}`)
+  }
+  await badge.click()
+  const history = page.getByRole('dialog')
+  await expect(history.locator('.badge')).toHaveText(['v2', 'v1'])
+  await history.locator('li', { hasText: 'v2' }).getByRole('button', { name: 'Remove' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
+  await expect(page.getByRole('dialog').locator('.badge')).toHaveText(['v1'])
+  await page.getByRole('dialog').getByRole('button', { name: 'Open copy' }).click()
+  await expect(page.getByLabel('Document title')).toHaveValue('Untitled document (version 1)')
+  await expect(page.locator('.ProseMirror')).toHaveText('one')
+  expect(errors).toEqual([])
+})
+
 test('documents can be copied, searched and deleted', async ({ page }) => {
   const errors = await start(page)
   await page.getByLabel('Document title').fill('Keeper')

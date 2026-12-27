@@ -61,14 +61,22 @@ export const listVersions = async (id) => (await get(id, versions)) ?? []
 
 export async function addVersion(doc, label) {
   const list = await listVersions(doc.id)
-  const entry = { at: Date.now(), label, title: doc.title, content: doc.content }
-  if (list[0] && JSON.stringify(list[0].content) === JSON.stringify(entry.content)) return false
-  list.unshift(entry)
+  if (list[0] && JSON.stringify(list[0].content) === JSON.stringify(doc.content)) return false
+  // Numbers only ever go up, so "version 3" keeps meaning the same text after others are removed.
+  const number = latestNumber(list) + 1
+  list.unshift({ number, at: Date.now(), label, title: doc.title, content: doc.content })
   // Named snapshots are kept; the oldest automatic ones are dropped first.
   while (list.length > MAX_VERSIONS) {
     const index = list.findLastIndex((v) => !v.label)
     list.splice(index === -1 ? list.length - 1 : index, 1)
   }
   await set(doc.id, list, versions)
-  return true
+  return number
+}
+
+// Entries saved before numbering have no number of their own.
+export const latestNumber = (list) => Math.max(list.length && !list[0].number ? list.length : 0, ...list.map((v) => v.number ?? 0))
+
+export async function deleteVersion(id, at) {
+  await set(id, (await listVersions(id)).filter((v) => v.at !== at), versions)
 }
