@@ -4,6 +4,7 @@ import {
   Packer, PageBreak, PageNumber, PageOrientation, Paragraph, ShadingType, Table, TableCell,
   TableRow, TextRun, WidthType,
 } from 'docx'
+import { tableStyle } from '../editor/table-styles.js'
 
 const TWIPS_PER_MM = 1440 / 25.4
 const INDENT = 550 // 2.5em at 11pt
@@ -192,32 +193,45 @@ export async function buildDocx({ content, settings, comments = {}, title }, { p
   }
 
   async function table(node) {
+    const style = tableStyle(node.attrs?.tableStyle)
+    const line = style.borders === 'none' ? null : { style: BorderStyle.SINGLE, size: 4, color: hexColor(style.line) }
+    const none = { style: BorderStyle.NONE, size: 0, color: 'auto' }
+    const across = line ?? none
+    const down = style.borders === 'all' ? line : none
     const rows = []
     for (const [index, row] of (node.content ?? []).entries()) {
       const cells = []
       for (const cell of row.content ?? []) {
         const header = cell.type === 'tableHeader'
-        const children = await blocks(cell.content, { bold: header })
+        const children = await blocks(cell.content, { bold: header, color: header ? hexColor(style.headText) : undefined })
+        const banded = !header && index % 2 === 0 ? style.band : null
         cells.push(new TableCell({
           children: children.length ? children : [new Paragraph({})],
           columnSpan: cell.attrs?.colspan ?? 1,
           rowSpan: cell.attrs?.rowspan ?? 1,
-          shading: shading(hexColor(cell.attrs?.backgroundColor) ?? (header ? 'F2F1F7' : null)),
+          shading: shading(hexColor(cell.attrs?.backgroundColor) ?? hexColor(header ? style.headFill : banded)),
           margins: { top: 60, bottom: 60, left: 100, right: 100 },
         }))
       }
       const isHeader = index === 0 && row.content?.every((c) => c.type === 'tableHeader')
       rows.push(new TableRow({ children: cells, tableHeader: isHeader || undefined }))
     }
-    return new Table({ rows, width: { size: 100, type: WidthType.PERCENTAGE } })
+    return new Table({
+      rows,
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: { top: across, bottom: across, insideHorizontal: across, left: down, right: down, insideVertical: down },
+    })
   }
 
   async function block(node, context) {
     switch (node.type) {
       case 'paragraph':
       case 'heading': {
+        const extra = [{ type: 'bold' }]
+        if (context.color) extra.push({ type: 'textStyle', attrs: { color: `#${context.color}` } })
+        // The preset colour goes first so that a colour chosen by the user wins.
         const source = context.bold
-          ? { ...node, content: node.content?.map((c) => (c.type === 'text' ? { ...c, marks: [...(c.marks ?? []), { type: 'bold' }] } : c)) }
+          ? { ...node, content: node.content?.map((c) => (c.type === 'text' ? { ...c, marks: [...extra, ...(c.marks ?? [])] } : c)) }
           : node
         // Comment ranges are matched by node identity, so keep it for unchanged nodes.
         return [new Paragraph({

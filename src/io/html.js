@@ -1,5 +1,6 @@
 import DOMPurify from 'dompurify'
 import { marked } from 'marked'
+import { tableCss } from '../editor/table-styles.js'
 import TurndownService from 'turndown'
 import { gfm } from 'turndown-plugin-gfm'
 
@@ -51,6 +52,7 @@ pre { background: #f2f2f2; padding: 10px; white-space: pre-wrap; }
 ul[data-type=taskList] { list-style: none; padding-left: 0; }
 ul[data-type=taskList] li { display: flex; gap: 8px; }
 [data-page-break] { break-after: page; }
+${tableCss()}
 </style>
 </head>
 <body>

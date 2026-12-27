@@ -1,5 +1,5 @@
 import {
-  Asterisk, CalendarDays, Image as ImageIcon, Link2, Minus, Omega, SeparatorHorizontal, Smile, Table, TableOfContents,
+  Asterisk, CalendarDays, Image as ImageIcon, Link2, Minus, Omega, SeparatorHorizontal, Smile, TableOfContents,
 } from 'lucide'
 import { register } from '../core/registry.js'
 import { confirmLargeFile, dialog, el, pickFile, toast } from '../core/ui.js'
@@ -87,15 +87,6 @@ export function registerInsertCommands(app) {
         const values = await dialog({ title: 'Alternative text',
           fields: [{ name: 'alt', label: 'Describe the image', value: app.editor.getAttributes('image').alt ?? '' }] })
         if (values) chain().updateAttributes('image', { alt: values.alt }).run()
-      } },
-    { id: 'table', label: 'Table…', icon: Table, menu: 'Insert',
-      run: async () => {
-        const values = await dialog({ title: 'Insert table', submit: 'Insert', fields: [
-          { name: 'rows', label: 'Rows', type: 'number', min: 1, max: 100, value: 3, required: true },
-          { name: 'cols', label: 'Columns', type: 'number', min: 1, max: 20, value: 3, required: true },
-          { name: 'header', label: 'Header row', type: 'checkbox', value: true },
-        ] })
-        if (values) chain().insertTable({ rows: +values.rows, cols: +values.cols, withHeaderRow: values.header }).run()
       } },
     { id: 'page-break', label: 'Page break', icon: SeparatorHorizontal, shortcut: 'Mod+Enter', menu: 'Insert',
       native: true, run: () => chain().insertPageBreak().run() },

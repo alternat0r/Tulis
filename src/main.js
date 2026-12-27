@@ -10,6 +10,7 @@ import { registerFindCommands } from './features/find.js'
 import { registerFormatCommands } from './features/format.js'
 import { insertImageFiles, registerInsertCommands } from './features/insert.js'
 import { registerCommentCommands } from './features/comments.js'
+import { registerTableCommands } from './features/tables.js'
 import { registerDocumentCommands } from './features/documents.js'
 import { registerLayoutCommands } from './features/layout.js'
 import { registerPaletteCommands } from './features/palette.js'
@@ -125,6 +126,7 @@ registerDocumentCommands(app)
 registerFileCommands(app)
 registerFormatCommands(app)
 registerInsertCommands(app)
+registerTableCommands(app)
 registerCommentCommands(app)
 registerLayoutCommands(app)
 registerFindCommands(app)

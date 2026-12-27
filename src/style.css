@@ -131,6 +131,13 @@ input, select, textarea { min-height: 32px; padding: 4px 8px; }
 .palette-list button { display: flex; width: 100%; justify-content: space-between; border-color: transparent; font-weight: 500; }
 .palette-list kbd { color: var(--muted); font: 12px system-ui; }
 dialog input[type='search'] { width: 100%; }
+.style-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 0 0 4px; padding: 0; border: 0; }
+.style-gallery legend { margin-bottom: 4px; }
+.style-gallery label { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; border: 1px solid var(--edge); border-radius: 10px; cursor: pointer; font-size: 12px; }
+.style-gallery label:has(:checked) { border-color: var(--accent); background: var(--soft); }
+.style-gallery input { position: absolute; opacity: 0; }
+.style-gallery label:has(:focus-visible) { outline: 2px solid var(--accent); }
+.style-gallery table { width: 100%; border-collapse: collapse; background: #fff; color: #17161f; font-size: 9px; line-height: 1.2; text-align: center; }
 .painting .ProseMirror { cursor: copy; }
 /* No top margins anywhere, so page measurement never has to deal with collapsing. */
 .ProseMirror :is(p, ul, ol, blockquote, pre, h1, h2, h3, h4, h5, h6, hr, .tableWrapper, [data-resize-container], img) { margin: 0 0 6pt; }

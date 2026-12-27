@@ -17,6 +17,7 @@ const LAYOUT = [
   ['align-left', 'align-center', 'align-right', 'align-justify', '@spacing'],
   ['bullet-list', 'ordered-list', 'task-list', 'outdent', 'indent'],
   ['link', 'image', 'table', 'page-break', 'comment'],
+  ['table-style'],
   ['find'],
 ]
 
@@ -132,6 +133,7 @@ export function buildToolbar(app) {
           onmousedown: (e) => e.preventDefault(), onclick: () => run(c) }, icon(c.icon))
         updaters.push(() => {
           button.disabled = c.enabled ? !c.enabled() : false
+          if (c.contextual) button.parentElement.hidden = button.disabled
           if (c.active) button.setAttribute('aria-pressed', String(!!c.active()))
         })
         box.append(button)
