@@ -1,5 +1,5 @@
 import {
-  CalendarDays, Image as ImageIcon, Link2, Minus, Omega, SeparatorHorizontal, Smile, Table,
+  Asterisk, CalendarDays, Image as ImageIcon, Link2, Minus, Omega, SeparatorHorizontal, Smile, Table,
 } from 'lucide'
 import { register } from '../core/registry.js'
 import { dialog, el, pickFile, toast } from '../core/ui.js'
@@ -102,6 +102,19 @@ export function registerInsertCommands(app) {
       } },
     { id: 'page-break', label: 'Page break', icon: SeparatorHorizontal, shortcut: 'Mod+Enter', menu: 'Insert',
       native: true, run: () => chain().insertPageBreak().run() },
+    { id: 'footnote', label: 'Footnote…', icon: Asterisk, shortcut: 'Mod+Alt+F', menu: 'Insert',
+      run: async () => {
+        const editor = app.editor
+        const editing = editor.isActive('footnote')
+        const values = await dialog({ title: editing ? 'Edit footnote' : 'Footnote', fields: [
+          { name: 'text', label: 'Footnote text', type: 'textarea',
+            value: editing ? editor.getAttributes('footnote').text : '' },
+        ] })
+        const text = values?.text.trim()
+        if (!text) return
+        if (editing) chain().updateAttributes('footnote', { text }).run()
+        else chain().insertContent({ type: 'footnote', attrs: { text } }).run()
+      } },
     { id: 'rule', label: 'Horizontal line', icon: Minus, menu: 'Insert',
       run: () => chain().setHorizontalRule().run() },
     { id: 'date', label: 'Date', icon: CalendarDays, menu: 'Insert',

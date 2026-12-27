@@ -1,4 +1,6 @@
 import { Extension, Node, mergeAttributes } from '@tiptap/core'
+import { Plugin } from '@tiptap/pm/state'
+import { Decoration, DecorationSet } from '@tiptap/pm/view'
 
 export const MAX_INDENT = 8
 
@@ -108,4 +110,49 @@ const cellBackground = {
 export const CellShading = Extension.create({
   name: 'cellShading',
   addGlobalAttributes: () => [{ types: ['tableCell', 'tableHeader'], attributes: cellBackground }],
+})
+
+export const Footnote = Node.create({
+  name: 'footnote',
+  group: 'inline',
+  inline: true,
+  atom: true,
+  addAttributes: () => ({
+    text: {
+      default: '',
+      parseHTML: (e) => e.dataset.footnote,
+      renderHTML: ({ text }) => ({ 'data-footnote': text, title: text }),
+    },
+  }),
+  parseHTML: () => [{ tag: 'sup[data-footnote]', priority: 100 }],
+  renderHTML: ({ HTMLAttributes }) => ['sup', mergeAttributes(HTMLAttributes, { class: 'footnote' })],
+})
+
+/** Lists footnote texts, in order, after the last block of the document. */
+export const FootnoteList = Extension.create({
+  name: 'footnoteList',
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        props: {
+          decorations(state) {
+            const notes = []
+            state.doc.descendants((node) => {
+              if (node.type.name === 'footnote') notes.push(node.attrs.text)
+            })
+            if (!notes.length) return null
+            return DecorationSet.create(state.doc, [
+              Decoration.widget(state.doc.content.size, () => {
+                const list = document.createElement('ol')
+                list.className = 'footnote-list'
+                list.contentEditable = 'false'
+                for (const note of notes) list.appendChild(document.createElement('li')).textContent = note
+                return list
+              }, { side: 1, key: `notes-${JSON.stringify(notes)}` }),
+            ])
+          },
+        },
+      }),
+    ]
+  },
 })

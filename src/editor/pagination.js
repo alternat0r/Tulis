@@ -52,16 +52,19 @@ export function paginate(blocks, { pageHeight, marginTop, marginBottom, gap }) {
 
 function measure(view) {
   const spacerNodes = [...view.dom.querySelectorAll('.page-spacer')].map((n) => ({ top: n.offsetTop, height: n.offsetHeight }))
-  return breakableBlocks(view.state.doc).flatMap(({ node, pos }) => {
-    const dom = view.nodeDOM(pos)
+  const notes = view.dom.querySelector(':scope > .footnote-list')
+  const blocks = breakableBlocks(view.state.doc)
+  if (notes) blocks.push({ node: null, pos: view.state.doc.content.size })
+  return blocks.flatMap(({ node, pos }) => {
+    const dom = node ? view.nodeDOM(pos) : notes
     if (!(dom instanceof HTMLElement)) return []
     const above = spacerNodes.reduce((sum, s) => (s.top < dom.offsetTop ? sum + s.height : sum), 0)
     return [{
       pos,
       top: dom.offsetTop - above,
       height: dom.offsetHeight,
-      keepWithNext: node.type.name === 'heading',
-      breakAfter: node.type.name === 'pageBreak',
+      keepWithNext: node?.type.name === 'heading',
+      breakAfter: node?.type.name === 'pageBreak',
     }]
   })
 }
