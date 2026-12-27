@@ -57,3 +57,52 @@ test('several files open at once, each in its own tab', async ({ page }) => {
   await expect(page.locator('.ProseMirror')).toHaveText('text of alpha')
   expect(errors).toEqual([])
 })
+
+test('a tab can be right-clicked to choose what to close', async ({ page }) => {
+  const errors = await start(page)
+  const tabs = page.getByRole('tab')
+  const field = page.getByLabel('Document title')
+  const title = async (value) => {
+    await expect(field).toHaveValue('Untitled document')
+    await field.fill(value)
+    await page.keyboard.press('Tab')
+  }
+  const add = async (value) => {
+    await page.getByRole('button', { name: 'New tab' }).click()
+    await title(value)
+    await expect(page.getByRole('tab', { name: value })).toBeVisible()
+  }
+  const choose = async (tab, item) => {
+    await page.getByRole('tab', { name: tab }).click({ button: 'right' })
+    await page.getByRole('menu').getByText(item, { exact: true }).click()
+  }
+  await title('One')
+  for (const name of ['Two', 'Three', 'Four', 'Five']) await add(name)
+
+  await choose('Two', 'Close')
+  await expect(tabs).toHaveText(['One', 'Three', 'Four', 'Five'])
+  // The document on screen is among those closed, so the clicked one takes its place.
+  await choose('Three', 'Close to the right')
+  await expect(tabs).toHaveText(['One', 'Three'])
+  await expect(field).toHaveValue('Three')
+
+  await add('Six')
+  await choose('One', 'Close others')
+  await expect(tabs).toHaveText(['One'])
+  await expect(field).toHaveValue('One')
+
+  await page.getByRole('tab', { name: 'One' }).click({ button: 'right' })
+  await expect(page.getByRole('menuitem', { name: 'Close others' })).toBeDisabled()
+  await expect(page.getByRole('menuitem', { name: 'Close to the right' })).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toHaveCount(0)
+
+  await add('Seven')
+  await choose('Seven', 'Close all')
+  await expect(tabs).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Recent documents' })).toBeVisible()
+  // Closing is not deleting.
+  await page.reload()
+  for (const name of ['One', 'Two', 'Six', 'Seven']) await expect(page.getByText(name, { exact: true })).toBeVisible()
+  expect(errors).toEqual([])
+})

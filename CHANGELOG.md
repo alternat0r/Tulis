@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 (2026-12-27)
+
+- Right-click a tab to close it, close the others, close those to its right, or close all.
+
 ## 0.6.2 (2026-12-27)
 
 - The File menu is arranged in groups, with the download formats under "Download as".

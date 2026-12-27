@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, Plus, X } from 'lucide'
-import { commands, register } from '../core/registry.js'
+import { commands, register, shortcutLabel } from '../core/registry.js'
 import { deleteDocument, getDocument, isUntouched, listDocuments, markOpened, newDocument } from '../core/store.js'
-import { el, icon } from '../core/ui.js'
+import { contextMenu, el, icon } from '../core/ui.js'
 
 const OPEN_KEY = 'tulis.tabs'
 const LAST_KEY = 'tulis.last'
@@ -23,6 +23,7 @@ export function registerTabs(app, { mountEditor, onActivate, onEmpty }) {
   function render() {
     list.replaceChildren(...app.tabs.map((tab) => el('div.tab', {
       dataset: { active: String(tab.doc === app.doc) },
+      oncontextmenu: (e) => showTabMenu(e, tab),
       // Middle click closes, as in a browser.
       onauxclick: (e) => e.button === 1 && app.closeTab(tab),
     },
@@ -34,6 +35,34 @@ export function registerTabs(app, { mountEditor, onActivate, onEmpty }) {
     localStorage.setItem(OPEN_KEY, JSON.stringify(app.tabs.map((tab) => tab.doc.id)))
   }
   app.renderTabs = render
+
+  /** Closes several tabs, the one on screen last so that no other has to be shown on the way. */
+  async function closeMany(tabs) {
+    for (const tab of [...tabs].sort((a, b) => (a.doc === app.doc) - (b.doc === app.doc))) {
+      await app.closeTab(tab)
+    }
+  }
+
+  function showTabMenu(event, tab) {
+    event.preventDefault()
+    const index = app.tabs.indexOf(tab)
+    const others = app.tabs.filter((other) => other !== tab)
+    const right = app.tabs.slice(index + 1)
+    // Keeping a tab also means showing it, if the one on screen is about to go.
+    const keep = async (closing) => {
+      if (closing.some((other) => other.doc === app.doc)) await app.open(tab.doc)
+      await closeMany(closing)
+    }
+    // The keyboard's menu key gives no position, so hang the menu under the tab.
+    const box = event.currentTarget.getBoundingClientRect()
+    const at = event.clientX || event.clientY ? [event.clientX, event.clientY] : [box.left, box.bottom]
+    contextMenu(...at, [
+      { label: 'Close', hint: tab.doc === app.doc ? shortcutLabel('Mod+Alt+W') : '', run: () => app.closeTab(tab) },
+      { label: 'Close others', disabled: !others.length, run: () => keep(others) },
+      { label: 'Close to the right', disabled: !right.length, run: () => keep(right) },
+      { label: 'Close all', run: () => closeMany(app.tabs) },
+    ])
+  }
 
   /** Switching from the tab bar or keyboard should leave you ready to type. */
   const goTo = async (tab) => {

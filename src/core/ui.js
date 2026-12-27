@@ -123,3 +123,44 @@ export async function confirmLargeFile(file) {
   return confirmDialog('Large file', `“${file.name}” is ${size} MB, which is more than 50 MB. Tulis may become slow or `
     + 'stop responding, and the browser may run out of storage space.', 'Open anyway')
 }
+
+let closeContextMenu = null
+
+/** A menu at the pointer. `items` are `{ label, hint, disabled, run }`. */
+export function contextMenu(x, y, items) {
+  closeContextMenu?.()
+  const opener = document.activeElement
+  const listeners = new AbortController()
+  const list = el('div.menu.context', { role: 'menu' }, items.map((item) =>
+    el('button', { type: 'button', role: 'menuitem', disabled: !!item.disabled,
+      onclick: () => { close(); item.run() } },
+    el('span', {}, item.label), el('kbd', {}, item.hint ?? ''))))
+  function close() {
+    listeners.abort()
+    list.remove()
+    closeContextMenu = null
+  }
+  document.body.append(list)
+  list.style.left = `${Math.max(8, Math.min(x, innerWidth - list.offsetWidth - 8))}px`
+  list.style.top = `${Math.max(8, Math.min(y, innerHeight - list.offsetHeight - 8))}px`
+
+  const { signal } = listeners
+  document.addEventListener('pointerdown', (e) => list.contains(e.target) || close(), { signal, capture: true })
+  addEventListener('resize', close, { signal })
+  addEventListener('blur', close, { signal })
+  list.addEventListener('contextmenu', (e) => e.preventDefault())
+  list.addEventListener('keydown', (e) => {
+    const enabled = [...list.querySelectorAll('button:not(:disabled)')]
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]
+    if (step) {
+      e.preventDefault()
+      enabled[(enabled.indexOf(document.activeElement) + step + enabled.length) % enabled.length].focus()
+    } else if (e.key === 'Escape' || e.key === 'Tab') {
+      e.preventDefault()
+      close()
+      opener?.focus()
+    }
+  })
+  list.querySelector('button:not(:disabled)')?.focus()
+  closeContextMenu = close
+}
