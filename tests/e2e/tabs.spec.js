@@ -17,6 +17,8 @@ test('tabs keep their own text and undo history, and close without deleting', as
 
   await tabs.filter({ hasText: 'One' }).click()
   await expect(doc).toHaveText('first')
+  // Focus moves to the editor a frame after the tab is clicked.
+  await expect(doc).toBeFocused()
   await page.keyboard.press('Control+z')
   await expect(doc).toHaveText('')
   await page.keyboard.press('Control+y')
