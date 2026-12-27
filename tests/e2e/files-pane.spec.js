@@ -35,6 +35,7 @@ test('lists only the open documents', async ({ page }) => {
   await page.locator('.ProseMirror').click()
   await page.keyboard.type('alpha text')
   await page.getByRole('button', { name: 'New tab' }).click()
+  await expect(page.getByLabel('Document title')).toHaveValue('Untitled document')
   await title('Beta')
   await expect(names).toHaveText(['Alpha', 'Beta'])
 
