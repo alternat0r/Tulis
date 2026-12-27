@@ -27,7 +27,7 @@ const SAMPLE = {
 
 async function exportAs(page, label) {
   const pending = page.waitForEvent('download')
-  await menu(page, 'File', label)
+  await menu(page, 'File', 'Download as', label)
   const download = await pending
   return { name: download.suggestedFilename(), data: await readFile(await download.path()) }
 }
@@ -46,12 +46,12 @@ test('exports to Markdown, HTML, text and Tulis files', async ({ page }) => {
   await expect(doc.locator('.toc a')).toHaveText('Chapter')
   await expect(doc.locator('.footnote-list li')).toHaveText('A source')
 
-  const md = await exportAs(page, 'Download as Markdown (.md)')
+  const md = await exportAs(page, 'Markdown (.md)')
   expect(md.data.toString()).toContain('# Chapter')
-  const html = await exportAs(page, 'Download as web page (.html)')
+  const html = await exportAs(page, 'Web page (.html)')
   expect(html.data.toString()).toContain('<ol class="footnotes"><li>A source</li></ol>')
-  expect((await exportAs(page, 'Download as plain text (.txt)')).data.toString()).toContain('Inside')
-  const tulis = await exportAs(page, 'Download as Tulis (.tulis)')
+  expect((await exportAs(page, 'Plain text (.txt)')).data.toString()).toContain('Inside')
+  const tulis = await exportAs(page, 'Tulis (.tulis)')
   expect(JSON.parse(tulis.data).settings.pageSize).toBe('Letter')
 
   expect(errors).toEqual([])

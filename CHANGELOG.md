@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2 (2026-12-27)
+
+- The File menu is arranged in groups, with the download formats under "Download as".
+
 ## 0.6.1 (2026-12-27)
 
 - The Files pane lists only the documents that are open. The others stay on the documents screen.

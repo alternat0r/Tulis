@@ -12,7 +12,8 @@ export async function start(page) {
   return errors
 }
 
-export async function menu(page, name, item) {
+/** Picks from a menu; further names walk into submenus. */
+export async function menu(page, name, ...items) {
   await page.locator('.menubar').getByRole('button', { name, exact: true }).click()
-  await page.getByRole('menuitem', { name: item }).click()
+  for (const item of items) await page.getByRole('menuitem', { name: item }).click()
 }

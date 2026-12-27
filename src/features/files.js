@@ -101,8 +101,8 @@ export function registerFileCommands(app) {
     }
   }
 
-  const exporter = (id, label, ext, make) => ({
-    id, label, icon: FileDown, menu: 'File',
+  const exporter = (id, short, ext, make) => ({
+    id, label: `Download as ${short}`, short, icon: FileDown, menu: 'File', submenu: 'Download as',
     run: async () => {
       try {
         const blob = await make()
@@ -120,19 +120,19 @@ export function registerFileCommands(app) {
         // One at a time: each may need to ask a question first.
         for (const file of await pickFiles(ACCEPT, { multiple: true })) await app.importFile(file)
       } },
-    exporter('export-docx', 'Download as Word (.docx)', 'docx', async () => {
+    exporter('export-docx', 'Word (.docx)', 'docx', async () => {
       const { docxBlob } = await import('../io/docx.js')
       return docxBlob({ ...app.doc, content: app.editor.getJSON() },
         { pageSize: pageDimensions(app.doc.settings), loadImage })
     }),
-    exporter('export-tulis', 'Download as Tulis (.tulis)', 'tulis', () => {
+    exporter('export-tulis', 'Tulis (.tulis)', 'tulis', () => {
       const { title, settings, comments } = app.doc
       return text(JSON.stringify({ format: 'tulis', version: 1, title, settings, comments, content: app.editor.getJSON() }), 'application/json')
     }),
-    exporter('export-html', 'Download as web page (.html)', 'html', () =>
+    exporter('export-html', 'Web page (.html)', 'html', () =>
       text(toHtmlFile(app.editor.getHTML(), app.doc.title, app.doc.settings.language), 'text/html')),
-    exporter('export-md', 'Download as Markdown (.md)', 'md', () => text(toMarkdown(app.editor.getHTML()), 'text/markdown')),
-    exporter('export-txt', 'Download as plain text (.txt)', 'txt', () =>
+    exporter('export-md', 'Markdown (.md)', 'md', () => text(toMarkdown(app.editor.getHTML()), 'text/markdown')),
+    exporter('export-txt', 'Plain text (.txt)', 'txt', () =>
       text(app.editor.getText({ blockSeparator: '\n' }), 'text/plain')),
   )
 }

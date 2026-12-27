@@ -27,7 +27,7 @@ const SAMPLE = {
 
 async function exportAs(page, label) {
   const pending = page.waitForEvent('download')
-  await menu(page, 'File', label)
+  await menu(page, 'File', 'Download as', label)
   const download = await pending
   return { name: download.suggestedFilename(), data: await readFile(await download.path()) }
 }
@@ -46,7 +46,7 @@ test('a document survives a round trip through Word format', async ({ page }) =>
   await expect(doc.locator('.toc a')).toHaveText('Chapter')
   await expect(doc.locator('.footnote-list li')).toHaveText('A source')
 
-  const docx = await exportAs(page, 'Download as Word (.docx)')
+  const docx = await exportAs(page, 'Word (.docx)')
   expect(docx.name).toBe('Everything.docx')
   await open(page, 'again.docx', docx.data)
   await expect(page.getByLabel('Document title')).toHaveValue('again')

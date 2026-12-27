@@ -1,4 +1,4 @@
-import { Baseline, ChevronDown, Highlighter } from 'lucide'
+import { Baseline, ChevronDown, ChevronRight, FileDown, Highlighter } from 'lucide'
 import { commands, MENUS, shortcutLabel } from '../core/registry.js'
 import { el, icon } from '../core/ui.js'
 
@@ -21,6 +21,20 @@ const LAYOUT = [
   ['find'],
 ]
 
+// Menus listed here are shown in groups. `@Name` is the submenu holding the commands
+// whose `submenu` is that name. Other menus list their commands as registered.
+const MENU_GROUPS = {
+  File: [
+    ['new', 'import', 'documents', 'duplicate'],
+    ['save-version', 'history'],
+    ['@Download as', 'page-setup', 'print'],
+    ['close-tab', 'delete-document'],
+  ],
+}
+const SUBMENU_ICONS = { 'Download as': FileDown }
+// Time to cross other items on the way from a submenu's name to its contents.
+const SUBMENU_LINGER = 250
+
 function run(command) {
   if (command.enabled && !command.enabled()) return
   command.run()
@@ -34,18 +48,76 @@ export function buildMenubar() {
     open?.button.setAttribute('aria-expanded', 'false')
     open = null
   }
+  const item = (c, label = c.label) => el('button', {
+    role: 'menuitem', type: 'button', disabled: c.enabled ? !c.enabled() : false,
+    'aria-pressed': c.active ? String(c.active()) : undefined,
+    onclick: () => { close(); run(c) },
+  }, el('span.menu-icon', {}, c.icon ? icon(c.icon) : ''), el('span', {}, label),
+  el('kbd', {}, shortcutLabel(c.shortcut)))
+
+  function submenu(label, members) {
+    const panel = el('div.menu', { role: 'menu', 'aria-label': label, hidden: true },
+      members.map((c) => item(c, c.short)))
+    let timer = 0
+    const toggle = (value) => {
+      clearTimeout(timer)
+      panel.hidden = !value
+      trigger.setAttribute('aria-expanded', String(value))
+      if (!value) return
+      // Beside its name where there is room, otherwise below or above it: covering
+      // the name would let the same tap pick something in the submenu.
+      const box = trigger.getBoundingClientRect()
+      const { offsetWidth: width, offsetHeight: height } = panel
+      let left = box.right + 6
+      if (left + width > innerWidth - 8) left = box.left - width - 6
+      let top = Math.max(8, Math.min(box.top - 7, innerHeight - height - 8))
+      if (left < 8) {
+        left = Math.max(8, innerWidth - width - 8)
+        top = box.bottom + 2 + height <= innerHeight - 8 ? box.bottom + 2 : Math.max(8, box.top - height - 2)
+      }
+      panel.style.left = `${left}px`
+      panel.style.top = `${top}px`
+    }
+    const trigger = el('button', {
+      type: 'button', role: 'menuitem', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+      onclick: () => toggle(true),
+      onkeydown: (e) => {
+        if (e.key !== 'ArrowRight') return
+        toggle(true)
+        panel.querySelector('button').focus()
+      },
+    }, el('span.menu-icon', {}, icon(SUBMENU_ICONS[label])), el('span', {}, label),
+    el('span.menu-more', {}, icon(ChevronRight)))
+    panel.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft') return
+      toggle(false)
+      trigger.focus()
+    })
+    return el('div.menu-sub', {
+      onmouseenter: () => toggle(true),
+      onmouseleave: () => { timer = setTimeout(() => toggle(false), SUBMENU_LINGER) },
+    }, trigger, panel)
+  }
+
+  function items(name) {
+    const all = [...commands.values()].filter((c) => c.menu === name)
+    const groups = MENU_GROUPS[name]
+    if (!groups) return all.map((c) => item(c))
+    const listed = new Set(groups.flat())
+    // A command missing from the groups still has to be reachable.
+    const rest = all.filter((c) => !c.submenu && !listed.has(c.id)).map((c) => c.id)
+    return [...groups, rest].filter((group) => group.length).flatMap((group, i) => [
+      i > 0 && el('hr'),
+      ...group.map((id) => {
+        if (id.startsWith('@')) return submenu(id.slice(1), all.filter((c) => c.submenu === id.slice(1)))
+        return commands.has(id) && item(commands.get(id))
+      }),
+    ]).filter(Boolean)
+  }
+
   const show = (name, button) => {
     close()
-    const list = el('div.menu', { role: 'menu' },
-      [...commands.values()].filter((c) => c.menu === name).map((c) =>
-        el('button', {
-          role: 'menuitem', type: 'button', disabled: c.enabled ? !c.enabled() : false,
-          'aria-pressed': c.active ? String(c.active()) : undefined,
-          onclick: () => { close(); run(c) },
-        }, el('span.menu-icon', {}, c.icon ? icon(c.icon) : ''), el('span', {}, c.label),
-          el('kbd', {}, shortcutLabel(c.shortcut))),
-      ),
-    )
+    const list = el('div.menu', { role: 'menu' }, items(name))
     document.body.append(list)
     const box = button.getBoundingClientRect()
     list.style.top = `${box.bottom + 4}px`

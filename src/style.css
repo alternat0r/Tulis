@@ -64,6 +64,11 @@ input, select, textarea { min-height: 32px; padding: 4px 8px; }
 .menu button { justify-content: flex-start; border: 0; font-weight: 500; flex: none; }
 .menu kbd { margin-left: auto; font: 12px system-ui; color: var(--muted); }
 .menu-icon { width: 18px; display: inline-flex; }
+.menu[hidden] { display: none; }
+.menu hr { width: 100%; margin: 5px 0; border: 0; border-top: 1px solid var(--edge); }
+.menu-sub { display: flex; flex-direction: column; }
+.menu-sub > .menu { min-width: 200px; z-index: 31; }
+.menu-more { margin-left: auto; display: inline-flex; color: var(--muted); }
 
 .toolbar { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 0; padding: 5px 10px; border-bottom-width: 1px; }
 .group { display: flex; align-items: center; gap: 2px; padding: 0 8px; border-right: 1px solid var(--edge); }
