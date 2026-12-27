@@ -7,6 +7,7 @@ import { el, icon, toast } from './core/ui.js'
 import { registerFormatCommands } from './features/format.js'
 import { insertImageFiles, registerInsertCommands } from './features/insert.js'
 import { registerDocumentCommands } from './features/documents.js'
+import { registerLayoutCommands } from './features/layout.js'
 import { buildMenubar, buildToolbar } from './features/toolbar.js'
 import { createHome } from './features/home.js'
 
@@ -18,6 +19,8 @@ const app = {
   /** Features subscribe to 'open' (document switched) and 'update' (content or selection). */
   events: new EventTarget(),
   dirty: false,
+  /** Editor extensions contributed by features. */
+  extensions: [],
 }
 
 let saveTimer = 0
@@ -104,18 +107,20 @@ app.toggleTheme = () => {
   paintTheme()
 }
 
-registerDocumentCommands(app)
-registerFormatCommands(app)
-registerInsertCommands(app)
-
 const holder = el('div.editor-holder')
 app.pages = el('div.pages', {}, holder)
 app.stage = el('main.stage', {}, app.pages)
+app.workspaceStart = el('div.side')
 app.side = el('div.side')
 app.statusbar = el('footer.statusbar', {}, status)
 
+registerDocumentCommands(app)
+registerFormatCommands(app)
+registerInsertCommands(app)
+registerLayoutCommands(app)
+
 function mountEditor(content) {
-  app.editor = createEditor(holder, app.extensions?.() ?? [])
+  app.editor = createEditor(holder, app.extensions.map((make) => make()))
   if (content) app.editor.commands.setContent(content, { emitUpdate: false })
   app.editor.on('update', () => {
     app.touch()
@@ -153,7 +158,7 @@ document.querySelector('#app').append(
     themeButton,
   ),
   toolbar.bar,
-  el('div.workspace', {}, app.stage, app.side),
+  el('div.workspace', {}, app.workspaceStart, app.stage, app.side),
   app.statusbar,
   home.node,
 )
