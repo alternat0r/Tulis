@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 (2026-12-27)
+
+- Several documents can be open in tabs, each with its own undo history. Closing a tab keeps the document.
+- Several files can be opened or dropped at once.
+- Fixed: undoing a crop could remove the whole image.
+
 ## 0.2.0 (2026-12-27)
 
 - The page fits the screen width by default. A4 remains the standard paper size.
