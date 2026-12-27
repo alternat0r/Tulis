@@ -13,6 +13,16 @@ import { BlockFormat, CellShading, Comment, Footnote, FootnoteList, PageBreak, T
 import { TableStyle } from './table-styles.js'
 
 const AlignedImage = Image.extend({
+  addNodeView() {
+    const create = this.parent?.()
+    return (props) => {
+      const view = create(props)
+      const update = view.update.bind(view)
+      const { src } = props.node.attrs
+      view.update = (node, ...rest) => node.attrs.src === src && update(node, ...rest)
+      return view
+    }
+  },
   addAttributes() {
     return {
       ...this.parent?.(),

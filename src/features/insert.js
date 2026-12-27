@@ -1,7 +1,8 @@
 import {
-  Asterisk, CalendarDays, Image as ImageIcon, Link2, Minus, Omega, SeparatorHorizontal, Smile, TableOfContents,
+  Asterisk, CalendarDays, Crop, Image as ImageIcon, Link2, Minus, Omega, SeparatorHorizontal, Smile, TableOfContents,
 } from 'lucide'
 import { register } from '../core/registry.js'
+import { cropImage } from './crop.js'
 import { confirmLargeFile, dialog, el, pickFile, toast } from '../core/ui.js'
 
 const SYMBOLS = [...'©®™§¶†‡•…–—‘’“”«»‹›°±×÷≈≠≤≥∞√∑∏∫∂∆µπΩαβγδθλσφω←↑→↓↔⇒⇔€£¥¢₩₹½⅓¼¾²³№✓✗★☆♥']
@@ -17,11 +18,19 @@ export function readImage(file) {
 }
 
 export async function insertImageFiles(editor, files, position) {
+  // Offering to crop each of a batch would get in the way.
+  const offerCrop = files.length === 1
   for (const file of files) {
     if (!/^image\/(png|jpe?g|gif|webp|bmp)$/.test(file.type)) {
       toast(`${file.name}: only PNG, JPEG, GIF, WebP and BMP images are supported.`, 'error')
     } else if (await confirmLargeFile(file)) {
-      const node = { type: 'image', attrs: { src: await readImage(file), alt: file.name } }
+      let src = await readImage(file)
+      if (offerCrop) {
+        const cropped = await cropImage(src, { title: 'Insert image', submit: 'Insert' })
+        if (!cropped) continue
+        src = cropped.src
+      }
+      const node = { type: 'image', attrs: { src, alt: file.name } }
       const chain = editor.chain().focus()
       if (position === undefined) chain.insertContent(node).run()
       else chain.insertContentAt(position, node).run()
@@ -75,6 +84,21 @@ export function registerInsertCommands(app) {
       run: async () => {
         const file = await pickFile('image/png,image/jpeg,image/gif,image/webp,image/bmp')
         if (file) await insertImageFiles(app.editor, [file])
+      } },
+    { id: 'image-crop', label: 'Crop image…', icon: Crop, menu: 'Format', contextual: true,
+      enabled: () => app.editor.isActive('image'),
+      run: async () => {
+        const { src, width } = app.editor.getAttributes('image')
+        const { from } = app.editor.state.selection
+        if (!src.startsWith('data:')) return toast('Only images stored in the document can be cropped.', 'error')
+        const cropped = await cropImage(src)
+        if (!cropped || cropped.src === src) return
+        app.editor.chain().focus().setNodeSelection(from).updateAttributes('image', {
+          src: cropped.src,
+          // Keep the scale the user chose; the height follows from the new shape.
+          width: width ? Math.round(width * cropped.fraction) : null,
+          height: null,
+        }).run()
       } },
     ...['left', 'center', 'right'].map((value) => ({
       id: `image-${value}`, label: `Image: align ${value}`, menu: 'Format',
