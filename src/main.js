@@ -2,7 +2,7 @@ import { House, Moon, Sun } from 'lucide'
 import './style.css'
 import { createEditor } from './editor/index.js'
 import { commands, matchesShortcut } from './core/registry.js'
-import { getDocument, listDocuments, newDocument, saveDocument } from './core/store.js'
+import { newDocument, saveDocument } from './core/store.js'
 import { el, icon, toast } from './core/ui.js'
 import { registerFilesPane } from './features/files-pane.js'
 import { registerFileCommands } from './features/files.js'
@@ -10,6 +10,7 @@ import { registerFindCommands } from './features/find.js'
 import { registerFormatCommands } from './features/format.js'
 import { insertImageFiles, registerInsertCommands } from './features/insert.js'
 import { registerCommentCommands } from './features/comments.js'
+import { registerTabs } from './features/tabs.js'
 import { registerTableCommands } from './features/tables.js'
 import { registerDocumentCommands } from './features/documents.js'
 import { registerLayoutCommands } from './features/layout.js'
@@ -65,22 +66,6 @@ app.touch = () => {
   saveTimer = setTimeout(app.flush, SAVE_DELAY)
 }
 
-app.open = async (doc) => {
-  await app.flush()
-  app.doc = doc
-  app.dirty = false
-  // Replacing content must not be undoable into the previous document.
-  app.editor.destroy()
-  mountEditor(doc.content)
-  titleInput.value = doc.title
-  document.title = `${doc.title} - Tulis`
-  status.textContent = 'Saved on this device'
-  localStorage.setItem('tulis.last', doc.id)
-  home.hide()
-  app.events.dispatchEvent(new Event('open'))
-  app.refresh()
-}
-
 app.create = async (title, content) => {
   const doc = newDocument(title, content)
   await saveDocument(doc)
@@ -92,6 +77,7 @@ const titleInput = el('input.title', {
   maxLength: 120,
   oninput: () => {
     app.doc.title = titleInput.value.trim() || 'Untitled document'
+    app.renderTabs()
     document.title = `${app.doc.title} - Tulis`
     app.touch()
   },
@@ -114,8 +100,8 @@ app.toggleTheme = () => {
   paintTheme()
 }
 
-const holder = el('div.editor-holder')
-app.pages = el('div.pages', {}, holder)
+app.holder = el('div.editor-holder')
+app.pages = el('div.pages', {}, app.holder)
 app.stage = el('main.stage', {}, app.pages)
 app.workspaceStart = el('div.side')
 app.side = el('div.side')
@@ -133,17 +119,37 @@ registerFindCommands(app)
 registerFilesPane(app)
 registerPaletteCommands()
 
-function mountEditor(content) {
-  app.editor = createEditor(holder, app.extensions.map((make) => make()))
-  if (content) app.editor.commands.setContent(content, { emitUpdate: false })
-  app.editor.on('update', () => {
+function mountEditor(holder, content) {
+  const editor = createEditor(holder, app.extensions.map((make) => make()))
+  app.editor = editor
+  if (content) editor.commands.setContent(content, { emitUpdate: false })
+  editor.on('update', () => {
+    if (editor !== app.editor) return
     app.touch()
     app.events.dispatchEvent(new Event('update'))
   })
-  app.editor.on('transaction', () => app.refresh())
+  editor.on('transaction', () => app.refresh())
+  return editor
 }
 
-mountEditor()
+// The toolbar needs an editor to describe before any document is open.
+mountEditor(app.holder)
+
+registerTabs(app, {
+  mountEditor,
+  onActivate({ unchanged } = {}) {
+    home.hide()
+    if (unchanged) return
+    app.dirty = false
+    titleInput.value = app.doc.title
+    document.title = `${app.doc.title} - Tulis`
+    status.textContent = 'Saved on this device'
+    app.renderTabs()
+    app.events.dispatchEvent(new Event('open'))
+    app.refresh()
+  },
+  onEmpty: () => home.show(),
+})
 
 const toolbar = buildToolbar(app)
 let queued = false
@@ -172,6 +178,7 @@ document.querySelector('#app').append(
     themeButton,
   ),
   toolbar.bar,
+  app.tabbar,
   app.workspace,
   app.statusbar,
   home.node,
@@ -200,10 +207,13 @@ app.stage.addEventListener('paste', (event) => {
 
 document.addEventListener('keydown', (event) => {
   if (document.querySelector('dialog[open]')) return
+  // With nothing open, editing commands have nothing to act on.
+  const idle = !app.tabs.length
   for (const command of commands.values()) {
     // `native` shortcuts are already handled by the editor itself.
     if (!command.shortcut || command.native || !matchesShortcut(event, command.shortcut)) continue
     event.preventDefault()
+    if (idle && !['new', 'import'].includes(command.id)) return
     if (!command.enabled || command.enabled()) command.run()
     return
   }
@@ -224,18 +234,6 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 // Ask the browser not to evict documents when disk space runs low.
 navigator.storage?.persist?.()
 
-async function start() {
-  const last = localStorage.getItem('tulis.last')
-  const doc = (last && (await getDocument(last))) || (await listDocuments())[0]
-  if (doc) await app.open(doc)
-  else {
-    app.doc = newDocument()
-    await saveDocument(app.doc)
-    await app.open(app.doc)
-    home.show()
-  }
-}
-
-start().catch((error) => toast(`Could not open local storage: ${error.message}`, 'error'))
+app.restoreTabs().catch((error) => toast(`Could not open local storage: ${error.message}`, 'error'))
 
 export { app }

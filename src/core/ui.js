@@ -103,14 +103,16 @@ export function download(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
 
-export function pickFile(accept) {
+export function pickFiles(accept, { multiple = false } = {}) {
   return new Promise((resolve) => {
-    const input = el('input', { type: 'file', accept })
-    input.addEventListener('change', () => resolve(input.files[0] ?? null))
-    input.addEventListener('cancel', () => resolve(null))
+    const input = el('input', { type: 'file', accept, multiple })
+    input.addEventListener('change', () => resolve([...input.files]))
+    input.addEventListener('cancel', () => resolve([]))
     input.click()
   })
 }
+
+export const pickFile = async (accept) => (await pickFiles(accept))[0] ?? null
 
 export const LARGE_FILE_BYTES = 50 * 1024 * 1024
 

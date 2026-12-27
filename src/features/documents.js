@@ -11,16 +11,11 @@ export async function removeDocument(app, doc) {
   const sure = await confirmDialog('Delete document?',
     `“${doc.title}” and its version history will be removed from this device. This cannot be undone.`, 'Delete')
   if (!sure) return false
-  if (app.doc?.id === doc.id) {
-    await app.flush()
-    app.dirty = false
-    await deleteDocument(app.doc.id)
-    await app.create()
-    await app.showHome()
-  } else {
-    await deleteDocument(doc.id)
-    app.events.dispatchEvent(new Event('documents'))
-  }
+  await app.flush()
+  const tab = app.tabs.find((t) => t.doc.id === doc.id)
+  if (tab) await app.closeTab(tab)
+  await deleteDocument(doc.id)
+  app.events.dispatchEvent(new Event('documents'))
   return true
 }
 

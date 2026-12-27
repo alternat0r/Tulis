@@ -31,16 +31,21 @@ export function createHome(app) {
   async function show() {
     documents = await listDocuments()
     render()
+    // There is nowhere to go back to when no document is open.
+    back.hidden = !app.tabs.length
+    document.activeElement?.blur()
     node.hidden = false
   }
 
   const openButton = el('button.primary', { type: 'button', onclick: () => commands.get('import')?.run() },
     icon(FolderOpen), 'Open a file')
 
+  const back = el('button.close', { type: 'button', title: 'Back to editor', 'aria-label': 'Back to editor',
+    onclick: () => { node.hidden = true } }, icon(X))
+
   const node = el('section.home', { hidden: true, 'aria-label': 'Documents' },
     el('div.card', {},
-      el('button.close', { type: 'button', title: 'Back to editor', 'aria-label': 'Back to editor',
-        onclick: () => { node.hidden = true } }, icon(X)),
+      back,
       el('h1', {}, el('span', {}, 'Write, '), el('span', {}, 'Offline, '), el('span', {}, 'Private')),
       el('p.lead', {}, 'A word processor in your browser. Your documents never leave your device.'),
       el('div.templates', {}, TEMPLATES.map((t) => el('button', { type: 'button',

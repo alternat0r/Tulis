@@ -62,7 +62,11 @@ export function registerFindCommands(app) {
     el('div', {}, el('label.check', {}, matchCase, 'Match case'), el('label.check', {}, wholeWord, 'Whole word'),
       el('label.check', {}, regex, 'Regular expression')))
   app.workspace.append(bar)
-  app.events.addEventListener('open', () => { bar.hidden = true })
+  app.events.addEventListener('open', () => {
+    bar.hidden = true
+    // A tab keeps its editor, so drop highlights left from an earlier search.
+    if (state().text) update({ text: '' })
+  })
   app.events.addEventListener('update', () => !bar.hidden && update({}))
 
   register({ id: 'find', label: 'Find and replace', icon: SearchIcon, shortcut: 'Mod+F', menu: 'Edit',
