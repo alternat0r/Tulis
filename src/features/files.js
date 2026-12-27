@@ -101,11 +101,6 @@ export function registerFileCommands(app) {
     }
   }
 
-  // One at a time: each may need to ask a question first.
-  const importFiles = async (files) => {
-    for (const file of files) await app.importFile(file)
-  }
-
   const exporter = (id, label, ext, make) => ({
     id, label, icon: FileDown, menu: 'File',
     run: async () => {
@@ -122,7 +117,8 @@ export function registerFileCommands(app) {
   register(
     { id: 'import', label: 'Open a file…', icon: FileUp, shortcut: 'Mod+O', menu: 'File',
       run: async () => {
-        await importFiles(await pickFiles(ACCEPT, { multiple: true }))
+        // One at a time: each may need to ask a question first.
+        for (const file of await pickFiles(ACCEPT, { multiple: true })) await app.importFile(file)
       } },
     exporter('export-docx', 'Download as Word (.docx)', 'docx', async () => {
       const { docxBlob } = await import('../io/docx.js')
@@ -139,13 +135,4 @@ export function registerFileCommands(app) {
     exporter('export-txt', 'Download as plain text (.txt)', 'txt', () =>
       text(app.editor.getText({ blockSeparator: '\n' }), 'text/plain')),
   )
-
-  // Dropping a document anywhere opens it; image drops are handled by the editor.
-  addEventListener('dragover', (e) => e.dataTransfer?.types.includes('Files') && e.preventDefault())
-  addEventListener('drop', (e) => {
-    const files = [...(e.dataTransfer?.files ?? [])].filter((f) => !f.type.startsWith('image/'))
-    if (!files.length) return
-    e.preventDefault()
-    importFiles(files)
-  })
 }

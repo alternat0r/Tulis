@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 (2026-12-27)
+
+- Drag documents onto the window to open them, with a hint while dragging and a drop area on the documents screen.
+- Fixed: dropping an image outside a page could navigate away from the app.
+
 ## 0.5.0 (2026-12-27)
 
 - The documents screen lists the 20 most recently opened documents. Older ones are kept and found by searching.

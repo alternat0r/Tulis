@@ -1,4 +1,4 @@
-import { Copy, FilePlus2, FolderOpen, Trash2, X } from 'lucide'
+import { Copy, FilePlus2, FileUp, FolderOpen, Trash2, X } from 'lucide'
 import { byRecent, listDocuments, newDocument, RECENT_LIMIT, saveDocument } from '../core/store.js'
 import { el, icon } from '../core/ui.js'
 import { commands } from '../core/registry.js'
@@ -60,6 +60,8 @@ export function createHome(app) {
       el('div.templates', {}, TEMPLATES.map((t) => el('button', { type: 'button',
         onclick: () => app.create(t.title, t.html()) }, icon(FilePlus2), t.name))),
       el('div.section-head', {}, el('h2', {}, 'Recent documents'), openButton),
+      el('button.drop-zone', { type: 'button', onclick: () => commands.get('import')?.run() },
+        icon(FileUp), el('b', {}, 'Drop documents here'), el('small', {}, 'or click to choose. Each one opens in its own tab.')),
       search,
       list,
       more,

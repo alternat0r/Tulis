@@ -5,6 +5,7 @@ import { commands, matchesShortcut } from './core/registry.js'
 import { newDocument, saveDocument } from './core/store.js'
 import { el, icon, toast } from './core/ui.js'
 import { registerFilesPane } from './features/files-pane.js'
+import { registerDrop } from './features/drop.js'
 import { registerFileCommands } from './features/files.js'
 import { registerFindCommands } from './features/find.js'
 import { registerFormatCommands } from './features/format.js'
@@ -118,6 +119,7 @@ registerLayoutCommands(app)
 registerFindCommands(app)
 registerFilesPane(app)
 registerPaletteCommands()
+registerDrop(app)
 
 function mountEditor(holder, content) {
   const editor = createEditor(holder, app.extensions.map((make) => make()))
