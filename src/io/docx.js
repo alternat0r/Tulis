@@ -141,12 +141,12 @@ export async function buildDocx({ content, settings, comments = {}, title }, { p
     })
   }
 
-  function paragraphOptions({ attrs = {}, content: children }, context) {
+  function paragraphOptions({ attrs = {} }, context) {
     const options = {}
     if (attrs.textAlign) options.alignment = ALIGN[attrs.textAlign]
     const left = (context.indent ?? 0) + (attrs.indent ?? 0) * INDENT
     if (left || attrs.firstLine) options.indent = { left, firstLine: attrs.firstLine ? INDENT : undefined }
-    const lineHeight = Number(children?.flatMap((c) => c.marks ?? []).find((m) => m.attrs?.lineHeight)?.attrs.lineHeight)
+    const lineHeight = Number(attrs.lineHeight)
     const spacing = {}
     if (lineHeight) spacing.line = Math.round(lineHeight * 240)
     if (attrs.spaceAfter !== null && attrs.spaceAfter !== undefined) spacing.after = Number(attrs.spaceAfter) * 20

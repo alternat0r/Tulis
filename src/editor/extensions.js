@@ -24,6 +24,11 @@ export const BlockFormat = Extension.create({
             renderHTML: ({ firstLine }) =>
               firstLine ? { 'data-first-line': '', style: 'text-indent: 2.5em' } : {},
           },
+          lineHeight: {
+            default: null,
+            parseHTML: (e) => e.style.lineHeight || null,
+            renderHTML: ({ lineHeight }) => (lineHeight ? { style: `line-height: ${lineHeight}` } : {}),
+          },
           spaceAfter: {
             default: null,
             parseHTML: (e) => e.dataset.spaceAfter ?? null,

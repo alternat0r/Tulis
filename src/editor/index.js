@@ -30,7 +30,7 @@ export function baseExtensions() {
       link: { openOnClick: false, defaultProtocol: 'https' },
       heading: { levels: [1, 2, 3, 4, 5, 6] },
     }),
-    TextStyleKit,
+    TextStyleKit.configure({ lineHeight: false }),
     Highlight.configure({ multicolor: true }),
     TextAlign.configure({ types: ['heading', 'paragraph'] }),
     Subscript,

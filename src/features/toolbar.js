@@ -116,13 +116,8 @@ export function buildToolbar(app) {
       () => app.editor.getAttributes('highlight').color,
       (v) => chain().setHighlight({ color: v }).run(), () => chain().unsetHighlight().run()),
     '@spacing': () => select('Line spacing', [['', 'Spacing'], ...SPACING.map((s) => [s, s])],
-      () => app.editor.getAttributes('textStyle').lineHeight ?? '',
-      (v) => {
-        const { from, to, $from, $to } = app.editor.state.selection
-        chain().setTextSelection({ from: $from.start(), to: $to.end() })
-        const c = chain().setTextSelection({ from: $from.start(), to: $to.end() })
-        ;(v ? c.setLineHeight(v) : c.unsetLineHeight()).setTextSelection({ from, to }).run()
-      }),
+      () => app.editor.getAttributes(app.editor.isActive('heading') ? 'heading' : 'paragraph').lineHeight ?? '',
+      (v) => chain().setBlockAttribute('lineHeight', v || null).run()),
   }
 
   const bar = el('div.toolbar', { role: 'toolbar', 'aria-label': 'Formatting' })
