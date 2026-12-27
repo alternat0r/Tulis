@@ -1,4 +1,4 @@
-import { Extension, Node, mergeAttributes } from '@tiptap/core'
+import { Extension, Mark, Node, mergeAttributes } from '@tiptap/core'
 import { Plugin } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 
@@ -110,6 +110,22 @@ const cellBackground = {
 export const CellShading = Extension.create({
   name: 'cellShading',
   addGlobalAttributes: () => [{ types: ['tableCell', 'tableHeader'], attributes: cellBackground }],
+})
+
+/** Anchors a comment thread to a range of text. The thread lives on the document record. */
+export const Comment = Mark.create({
+  name: 'comment',
+  inclusive: false,
+  excludes: '',
+  addAttributes: () => ({
+    id: {
+      default: null,
+      parseHTML: (e) => e.dataset.comment,
+      renderHTML: ({ id }) => ({ 'data-comment': id }),
+    },
+  }),
+  parseHTML: () => [{ tag: 'span[data-comment]' }],
+  renderHTML: ({ HTMLAttributes }) => ['span', mergeAttributes(HTMLAttributes, { class: 'comment' }), 0],
 })
 
 export const Footnote = Node.create({

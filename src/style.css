@@ -108,6 +108,17 @@ input, select, textarea { min-height: 32px; padding: 4px 8px; }
 .ProseMirror .toc { margin: 0 0 6pt; }
 .ProseMirror .toc-title { font-weight: 700; font-size: 13pt; }
 .ProseMirror .toc a { display: block; color: inherit; cursor: pointer; text-decoration: none; }
+/* Comments */
+.ProseMirror .comment { background: #ffe9a8; border-bottom: 2px solid #e0a500; }
+.panel { width: 270px; overflow: auto; padding: 12px; background: var(--paper); border-left: 1px solid var(--edge); }
+.panel h2 { font-size: 13px; margin: 0 0 8px; color: var(--muted); }
+.panel article { border: 1px solid var(--edge); border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+.panel article[data-resolved='true'] { opacity: 0.6; }
+.panel article p { margin: 6px 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.panel small { display: block; color: var(--muted); font-size: 11px; }
+.panel .quote { display: block; width: 100%; text-align: left; font-style: italic; font-weight: 400; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.panel .actions { display: flex; gap: 4px; }
+@media (max-width: 820px) { .panel { position: absolute; inset: 0 0 0 auto; z-index: 5; } }
 .painting .ProseMirror { cursor: copy; }
 /* No top margins anywhere, so page measurement never has to deal with collapsing. */
 .ProseMirror :is(p, ul, ol, blockquote, pre, h1, h2, h3, h4, h5, h6, hr, .tableWrapper, [data-resize-container], img) { margin: 0 0 6pt; }

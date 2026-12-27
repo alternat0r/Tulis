@@ -6,6 +6,7 @@ import { getDocument, listDocuments, newDocument, saveDocument } from './core/st
 import { el, icon, toast } from './core/ui.js'
 import { registerFormatCommands } from './features/format.js'
 import { insertImageFiles, registerInsertCommands } from './features/insert.js'
+import { registerCommentCommands } from './features/comments.js'
 import { registerDocumentCommands } from './features/documents.js'
 import { registerLayoutCommands } from './features/layout.js'
 import { buildMenubar, buildToolbar } from './features/toolbar.js'
@@ -117,6 +118,7 @@ app.statusbar = el('footer.statusbar', {}, status)
 registerDocumentCommands(app)
 registerFormatCommands(app)
 registerInsertCommands(app)
+registerCommentCommands(app)
 registerLayoutCommands(app)
 
 function mountEditor(content) {

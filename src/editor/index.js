@@ -9,7 +9,7 @@ import { TableKit } from '@tiptap/extension-table'
 import { TaskItem, TaskList } from '@tiptap/extension-list'
 import Image from '@tiptap/extension-image'
 import { CharacterCount, Placeholder } from '@tiptap/extensions'
-import { BlockFormat, CellShading, Footnote, FootnoteList, PageBreak, Toc } from './extensions.js'
+import { BlockFormat, CellShading, Comment, Footnote, FootnoteList, PageBreak, Toc } from './extensions.js'
 
 const AlignedImage = Image.extend({
   addAttributes() {
@@ -47,6 +47,7 @@ export function baseExtensions() {
     BlockFormat,
     CellShading,
     PageBreak,
+    Comment,
     Footnote,
     FootnoteList,
     Toc,
