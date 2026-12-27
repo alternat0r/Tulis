@@ -52,7 +52,11 @@ export function registerLayoutCommands(app) {
     pages = count
     pageCount.textContent = g ? `${count} ${count === 1 ? 'page' : 'pages'}` : 'Web layout'
     app.pages.style.setProperty('--total', g ? `${count * (g.pageHeight + g.gap) - g.gap}px` : '0px')
-    if (!g) return sheets.replaceChildren()
+    app.layout.info = { pages: count, geometry: g }
+    if (!g) {
+      sheets.replaceChildren()
+      return app.events.dispatchEvent(new Event('layout'))
+    }
     const { header, footer, pageNumbers, margins } = app.doc.settings
     sheets.replaceChildren(...Array.from({ length: count }, (_, i) => el('div.sheet', {
       style: `top: ${i * (g.pageHeight + g.gap)}px; height: ${g.pageHeight}px`,
@@ -60,6 +64,7 @@ export function registerLayoutCommands(app) {
     el('div.running.head', { style: `height: ${margins.top}mm` }, header),
     el('div.running.foot', { style: `height: ${margins.bottom}mm` },
       el('span', {}, footer), el('span', {}, pageNumbers ? String(i + 1) : '')))))
+    app.events.dispatchEvent(new Event('layout'))
   }
 
   let scale = 100

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 (2026-12-27)
+
+- Fixed: the left pane showed only the first page of the open document. It now shows every page; click one to go to it.
+
 ## 0.3.0 (2026-12-27)
 
 - Several documents can be open in tabs, each with its own undo history. Closing a tab keeps the document.

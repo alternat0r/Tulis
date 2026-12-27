@@ -5,6 +5,7 @@ import { getDocument, listDocuments } from '../core/store.js'
 import { el, icon } from '../core/ui.js'
 import { sanitize } from '../io/html.js'
 import { pageDimensions } from './layout.js'
+import { pageThumbnails } from './page-thumbs.js'
 
 const THUMB_WIDTH = 132
 const PX_PER_MM = 96 / 25.4
@@ -49,18 +50,59 @@ export function registerFilesPane(app) {
     list)
   app.workspaceStart.prepend(pane)
 
+  const open = async (record) => {
+    if (record.id === app.doc.id) return
+    // Read it again: the copy behind the thumbnail may be out of date.
+    const fresh = await getDocument(record.id)
+    if (fresh) await app.open(fresh)
+    if (!wide.matches) show(false)
+  }
+
   const item = (record) => {
     const current = record.id === app.doc.id
     return el('li', { dataset: { id: record.id } },
-      el('button', { type: 'button', title: record.title, 'aria-current': current ? 'true' : undefined,
-        onclick: async () => {
-          if (record.id === app.doc.id) return
-          // Read it again: the copy behind the thumbnail may be out of date.
-          const fresh = await getDocument(record.id)
-          if (fresh) await app.open(fresh)
-          if (!wide.matches) show(false)
-        } }, thumbnail(record, app.editor.schema), el('span.name', {}, record.title)))
+      el('button.file', { type: 'button', title: record.title, 'aria-current': current ? 'true' : undefined,
+        onclick: () => open(record) }, thumbnail(record, app.editor.schema), el('span.name', {}, record.title)),
+      // Filled with every page of the open document once it has been laid out.
+      current && el('ol.page-thumbs'))
   }
+
+  const goToPage = (index) => {
+    app.pages.querySelectorAll('.sheets > .sheet')[index]?.scrollIntoView({ block: 'start' })
+    if (!wide.matches) show(false)
+  }
+
+  /** Marks the page that takes up the top of the view. */
+  function markPage() {
+    const sheets = [...app.pages.querySelectorAll('.sheets > .sheet')]
+    const line = app.stage.getBoundingClientRect().top + app.stage.clientHeight / 3
+    const at = Math.max(0, sheets.findLastIndex((sheet) => sheet.getBoundingClientRect().top <= line))
+    list.querySelectorAll('.page-thumbs button').forEach((button, i) => {
+      if (i === at) button.setAttribute('aria-current', 'page')
+      else button.removeAttribute('aria-current')
+    })
+  }
+
+  function drawPages() {
+    const holder = list.querySelector('.page-thumbs')
+    if (!visible || !holder) return
+    const thumbs = pageThumbnails(app, THUMB_WIDTH)
+    // Without pages (web layout) the file keeps its single thumbnail.
+    holder.closest('li').classList.toggle('paged', !!thumbs)
+    const scroll = list.scrollTop
+    holder.replaceChildren(...(thumbs ?? []).map((thumb, i) => el('li', {},
+      el('button', { type: 'button', 'aria-label': `Page ${i + 1}`, onclick: () => goToPage(i) },
+        thumb, el('span.name', {}, String(i + 1))))))
+    list.scrollTop = scroll
+    markPage()
+  }
+
+  let pagesTimer = 0
+  app.events.addEventListener('layout', () => {
+    clearTimeout(pagesTimer)
+    pagesTimer = setTimeout(drawPages, 250)
+  })
+  app.stage.addEventListener('scroll', markPage, { passive: true })
 
   let drawing = 0
   async function draw() {
@@ -72,6 +114,7 @@ export function registerFilesPane(app) {
     documents.sort((a, b) => b.createdAt - a.createdAt)
     const scroll = list.scrollTop
     list.replaceChildren(...documents.map(item))
+    drawPages()
     list.scrollTop = scroll
   }
 
