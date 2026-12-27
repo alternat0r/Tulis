@@ -39,6 +39,25 @@ export function isUntouched(doc) {
   return !rest.length && first?.type === 'paragraph' && !first.content
 }
 
+export const RECENT_LIMIT = 20
+const OPENED_KEY = 'tulis.opened'
+const openedTimes = () => JSON.parse(localStorage.getItem(OPENED_KEY) ?? '{}')
+
+/** Kept apart from the document, so that only reading it never counts as an edit. */
+export function markOpened(id) {
+  // Only the newest entries can matter to a list this short.
+  const newest = Object.entries({ ...openedTimes(), [id]: Date.now() })
+    .sort((a, b) => b[1] - a[1]).slice(0, RECENT_LIMIT * 2)
+  localStorage.setItem(OPENED_KEY, JSON.stringify(Object.fromEntries(newest)))
+}
+
+/** Documents, the most recently opened or edited first. */
+export function byRecent(documents) {
+  const opened = openedTimes()
+  const when = (d) => Math.max(opened[d.id] ?? 0, d.updatedAt)
+  return [...documents].sort((a, b) => when(b) - when(a))
+}
+
 export const getDocument = (id) => get(id, docs)
 
 export async function listDocuments() {

@@ -15,7 +15,7 @@ Documents are stored on your device and are never uploaded.
   fit to width, web layout, print or save as PDF
 - **Review:** find and replace (with regular expressions), comments with replies, word count,
   outline, spell check by your browser
-- **Files:** autosave, multiple documents in tabs with thumbnails, templates, numbered versions, open
+- **Files:** autosave, multiple documents in tabs with thumbnails, a list of the 20 most recent, templates, numbered versions, open
   `.docx .md .html .txt .tulis`, download as `.docx .tulis .html .md .txt`
 - **App:** works offline, installable, light and dark mode, focus mode, command palette
   (`Ctrl+Shift+P`), keyboard shortcuts (`Ctrl+/`)

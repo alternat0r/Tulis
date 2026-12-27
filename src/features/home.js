@@ -1,5 +1,5 @@
 import { Copy, FilePlus2, FolderOpen, Trash2, X } from 'lucide'
-import { listDocuments, saveDocument, newDocument } from '../core/store.js'
+import { byRecent, listDocuments, newDocument, RECENT_LIMIT, saveDocument } from '../core/store.js'
 import { el, icon } from '../core/ui.js'
 import { commands } from '../core/registry.js'
 import { removeDocument } from './documents.js'
@@ -7,13 +7,18 @@ import { TEMPLATES } from './templates.js'
 
 export function createHome(app) {
   const list = el('ul.rows')
+  const more = el('p.note')
   const search = el('input', { type: 'search', placeholder: 'Search documents', 'aria-label': 'Search documents',
     oninput: () => render() })
   let documents = []
 
   function render() {
     const query = search.value.trim().toLowerCase()
-    const shown = documents.filter((d) => d.title.toLowerCase().includes(query))
+    // Searching looks through everything; otherwise only the recent ones are listed.
+    const shown = query ? documents.filter((d) => d.title.toLowerCase().includes(query)) : documents.slice(0, RECENT_LIMIT)
+    const older = documents.length - RECENT_LIMIT
+    more.hidden = !!query || older <= 0
+    more.textContent = `${older} older ${older === 1 ? 'document is' : 'documents are'} kept. Search to find ${older === 1 ? 'it' : 'them'}.`
     list.replaceChildren(...(shown.length ? shown.map((d) => el('li', {},
       el('button.open', { type: 'button', onclick: () => app.open(d) },
         el('b', {}, d.title), el('small', {}, `Edited ${new Date(d.updatedAt).toLocaleString()}`)),
@@ -29,7 +34,7 @@ export function createHome(app) {
   }
 
   async function show() {
-    documents = await listDocuments()
+    documents = byRecent(await listDocuments())
     render()
     // There is nowhere to go back to when no document is open.
     back.hidden = !app.tabs.length
@@ -54,9 +59,10 @@ export function createHome(app) {
       el('p.lead', {}, 'A word processor in your browser. Your documents never leave your device.'),
       el('div.templates', {}, TEMPLATES.map((t) => el('button', { type: 'button',
         onclick: () => app.create(t.title, t.html()) }, icon(FilePlus2), t.name))),
-      el('div.section-head', {}, el('h2', {}, 'Documents'), openButton),
+      el('div.section-head', {}, el('h2', {}, 'Recent documents'), openButton),
       search,
       list,
+      more,
       el('p.note', {}, 'Documents are stored in this browser. Clearing site data removes them, so export the ones you want to keep.'),
     ))
 

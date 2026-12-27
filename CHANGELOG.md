@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 (2026-12-27)
+
+- The documents screen lists the 20 most recently opened documents. Older ones are kept and found by searching.
+
 ## 0.4.0 (2026-12-27)
 
 - A Malaysian batik background on the documents screen: bunga raya, curling vines and a pucuk rebung border.

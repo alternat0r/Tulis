@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, Plus, X } from 'lucide'
 import { commands, register } from '../core/registry.js'
-import { deleteDocument, getDocument, isUntouched, listDocuments, newDocument } from '../core/store.js'
+import { deleteDocument, getDocument, isUntouched, listDocuments, markOpened, newDocument } from '../core/store.js'
 import { el, icon } from '../core/ui.js'
 
 const OPEN_KEY = 'tulis.tabs'
@@ -89,6 +89,7 @@ export function registerTabs(app, { mountEditor, onActivate, onEmpty }) {
       Object.assign(tab, { doc: stored, editor: null })
     } else if (tab.doc === app.doc && tab.editor === app.editor) return onActivate({ unchanged: true })
     localStorage.setItem(LAST_KEY, tab.doc.id)
+    markOpened(tab.doc.id)
     show(tab)
     // Opening a real document should not leave an unused blank one beside it.
     if (added && !isUntouched(tab.doc)) await discardUntouched(tab)
