@@ -8,6 +8,10 @@ const FILES = ${JSON.stringify(files)}
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))))
 })
+// Sent when the user chooses to refresh, so the new version need not wait for every tab to close.
+self.addEventListener('message', (event) => {
+  if (event.data === 'skip-waiting') self.skipWaiting()
+})
 self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys()
     .then((keys) => Promise.all(keys.filter((k) => k.startsWith('tulis-') && k !== CACHE).map((k) => caches.delete(k))))

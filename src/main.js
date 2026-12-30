@@ -5,6 +5,7 @@ import { commands, matchesShortcut } from './core/registry.js'
 import { newDocument, saveDocument } from './core/store.js'
 import { el, icon, toast } from './core/ui.js'
 import { registerPagesPane } from './features/pages-pane.js'
+import { registerUpdates } from './features/updates.js'
 import { registerDrop } from './features/drop.js'
 import { registerFileCommands } from './features/files.js'
 import { registerFindCommands } from './features/find.js'
@@ -231,7 +232,7 @@ document.addEventListener('visibilitychange', () => document.visibilityState ===
 
 // Offline support. The development server is left uncached.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch((error) => console.warn('Offline support unavailable', error))
+  registerUpdates(app).catch((error) => console.warn('Offline support unavailable', error))
 }
 // Ask the browser not to evict documents when disk space runs low.
 navigator.storage?.persist?.()

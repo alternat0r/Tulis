@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0 (2026-12-30)
+
+- When a new version is ready, a notice offers to refresh. Your work is saved first.
+
 ## 0.10.0 (2026-12-30)
 
 - The left pane shows only the pages of the document on screen. Switch documents with the tabs.
