@@ -1,4 +1,4 @@
-import { Command, Info, Keyboard } from 'lucide'
+import { BookOpen, Command, Info, Keyboard } from 'lucide'
 import { commands, register, shortcutLabel } from '../core/registry.js'
 import { dialog, el } from '../core/ui.js'
 import { showAbout } from './about.js'
@@ -42,6 +42,9 @@ export function registerPaletteCommands() {
           body: el('table.stats', {}, rows.map(([label, keys]) =>
             el('tr', {}, el('th', {}, label.replace('…', '')), el('td', {}, shortcutLabel(keys))))) })
       } },
+    // Loaded on demand: most visits never open it.
+    { id: 'docs', label: 'Documentation', icon: BookOpen, menu: 'Help',
+      run: () => import('./docs.js').then((docs) => docs.showDocs()) },
     { id: 'about', label: 'About Tulis', icon: Info, menu: 'Help', run: showAbout },
   )
 }

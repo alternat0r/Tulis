@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 (2026-12-30)
+
+- A user guide with screenshots, under Help ▸ Documentation and in the About window.
+
 ## 0.12.0 (2026-12-30)
 
 - A faded batik pattern behind the app bar.

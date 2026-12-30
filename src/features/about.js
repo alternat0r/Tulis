@@ -1,4 +1,5 @@
 import { FileText, ShieldCheck, WifiOff } from 'lucide'
+import { commands } from '../core/registry.js'
 import { dialog, el, icon } from '../core/ui.js'
 
 const REPOSITORY = 'https://github.com/alternat0r/Tulis'
@@ -23,7 +24,12 @@ export function showAbout() {
     el('p.about-name', {}, '“Tulis” is Malay for “write”.'),
     el('ul', {}, HIGHLIGHTS.map(([glyph, title, text]) =>
       el('li', {}, icon(glyph), el('div', {}, el('strong', {}, title), el('span', {}, text))))),
-    el('p.about-links', {}, link('Source code', ''), link('What’s new', '/blob/main/CHANGELOG.md'),
+    el('p.about-links', {},
+      el('button', { type: 'button', onclick: (e) => {
+        e.target.closest('dialog').close()
+        commands.get('docs').run()
+      } }, 'Documentation'),
+      link('Source code', ''), link('What’s new', '/blob/main/CHANGELOG.md'),
       link('Apache License 2.0', '/blob/main/LICENSE')))
   dialog({ label: 'About Tulis', className: 'about-dialog', body, submit: null, cancel: 'Close' })
 }

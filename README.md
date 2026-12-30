@@ -5,6 +5,17 @@ Documents are stored on your device and are never uploaded.
 
 **Use it now: <https://alternat0r.github.io/Tulis/>**
 
+![The Tulis editor](docs/images/editor.png)
+
+| Documents screen | Image tools |
+| --- | --- |
+| ![Templates and recent documents](docs/images/home.jpg) | ![Right-click menu on an image](docs/images/image-menu.png) |
+| **Find and replace** | **Comments** |
+| ![Find and replace](docs/images/find.png) | ![The comments panel](docs/images/comments.png) |
+
+See the **[user guide](docs/guide.md)** for how to use everything. It is also in the app under
+**Help ▸ Documentation**.
+
 ## Features
 
 - **Formatting:** headings, fonts, sizes, bold, italic, underline, strikethrough, sub/superscript,
@@ -40,6 +51,7 @@ npm install
 npm run dev        # development server
 npm test           # unit tests
 npm run test:e2e   # browser tests (uses your installed Chrome)
+SCREENSHOTS=1 npx playwright test screenshots   # retake docs/images
 npm run build      # static site in dist/
 ```
 
@@ -58,7 +70,8 @@ In a fork, first set **Settings › Pages › Source** to **GitHub Actions**.
 | `src/editor` | Editor setup, custom nodes, pagination, search |
 | `src/features` | One module per feature; each registers its commands |
 | `src/io` | Import and export formats |
-| `build` | Service worker generator |
+| `build` | Service worker and artwork generators |
+| `docs` | User guide and screenshots |
 
 Built on [Tiptap](https://tiptap.dev) / ProseMirror, [Mammoth](https://github.com/mwilliamson/mammoth.js),
 [docx](https://docx.js.org) and [Lucide](https://lucide.dev) icons.
