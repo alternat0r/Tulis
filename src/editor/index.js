@@ -10,18 +10,12 @@ import { TaskItem, TaskList } from '@tiptap/extension-list'
 import Image from '@tiptap/extension-image'
 import { CharacterCount, Placeholder } from '@tiptap/extensions'
 import { BlockFormat, CellShading, Comment, Footnote, FootnoteList, PageBreak, Toc } from './extensions.js'
+import { imageView } from './image-view.js'
 import { TableStyle } from './table-styles.js'
 
 const AlignedImage = Image.extend({
   addNodeView() {
-    const create = this.parent?.()
-    return (props) => {
-      const view = create(props)
-      const update = view.update.bind(view)
-      const { src } = props.node.attrs
-      view.update = (node, ...rest) => node.attrs.src === src && update(node, ...rest)
-      return view
-    }
+    return imageView
   },
   addAttributes() {
     return {
@@ -49,10 +43,7 @@ export function baseExtensions() {
     TableKit.configure({ table: { resizable: true } }),
     TaskList,
     TaskItem.configure({ nested: true }),
-    AlignedImage.configure({
-      allowBase64: true,
-      resize: { enabled: true, minWidth: 40, minHeight: 40, alwaysPreserveAspectRatio: true },
-    }),
+    AlignedImage.configure({ allowBase64: true }),
     CharacterCount,
     Placeholder.configure({ placeholder: 'Start writing…' }),
     BlockFormat,

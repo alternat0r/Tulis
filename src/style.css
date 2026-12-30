@@ -159,7 +159,7 @@ dialog input[type='search'] { width: 100%; }
 .crop-tools { display: flex; align-items: center; justify-content: space-between; }
 .painting .ProseMirror { cursor: copy; }
 /* No top margins anywhere, so page measurement never has to deal with collapsing. */
-:is(.ProseMirror, .thumb-page) :is(p, ul, ol, blockquote, pre, h1, h2, h3, h4, h5, h6, hr, .tableWrapper, [data-resize-container], img) { margin: 0 0 6pt; }
+:is(.ProseMirror, .thumb-page) :is(p, ul, ol, blockquote, pre, h1, h2, h3, h4, h5, h6, hr, .tableWrapper, .image-node, img) { margin: 0 0 6pt; }
 :is(.ProseMirror, .thumb-page) :is(h1, h2, h3, h4, h5, h6) { line-height: 1.25; padding-top: 8pt; break-after: avoid; }
 :is(.ProseMirror, .thumb-page) h1 { font-size: 22pt; }
 :is(.ProseMirror, .thumb-page) h2 { font-size: 17pt; }
@@ -180,9 +180,22 @@ dialog input[type='search'] { width: 100%; }
 :is(.ProseMirror, .thumb-page) img { max-width: 100%; height: auto; display: block; }
 :is(.ProseMirror, .thumb-page) img[data-align='center'] { margin-inline: auto; }
 :is(.ProseMirror, .thumb-page) img[data-align='right'] { margin-left: auto; }
-:is(.ProseMirror, .thumb-page) [data-resize-container]:has(img[data-align='center']) { justify-content: center !important; }
-:is(.ProseMirror, .thumb-page) [data-resize-container]:has(img[data-align='right']) { justify-content: flex-end !important; }
-.ProseMirror [data-resize-handle] { width: 9px; height: 9px; background: #4a3aa7; border-radius: 2px; }
+:is(.ProseMirror, .thumb-page) .image-node { display: flex; }
+:is(.ProseMirror, .thumb-page) .image-node[data-align='center'] { justify-content: center; }
+:is(.ProseMirror, .thumb-page) .image-node[data-align='right'] { justify-content: flex-end; }
+:is(.ProseMirror, .thumb-page) .image-frame { position: relative; min-width: 0; max-width: 100%; line-height: 0; }
+:is(.ProseMirror, .thumb-page) .image-node img { margin: 0; }
+.image-handle { display: none; position: absolute; width: 12px; height: 12px; background: #4a3aa7; border: 2px solid #fff; border-radius: 3px; touch-action: none; }
+.image-handle[data-corner*='n'] { top: -6px; }
+.image-handle[data-corner*='s'] { bottom: -6px; }
+.image-handle[data-corner*='w'] { left: -6px; }
+.image-handle[data-corner*='e'] { right: -6px; }
+.image-handle[data-corner='nw'], .image-handle[data-corner='se'] { cursor: nwse-resize; }
+.image-handle[data-corner='ne'], .image-handle[data-corner='sw'] { cursor: nesw-resize; }
+.ProseMirror .image-node.ProseMirror-selectednode { outline: none; }
+.ProseMirror .ProseMirror-selectednode .image-frame { outline: 2px solid #4a3aa7; }
+.ProseMirror .ProseMirror-selectednode .image-handle { display: block; }
+.image-size { position: absolute; left: 50%; bottom: 8px; translate: -50% 0; padding: 2px 8px; border-radius: 99px; color: #fff; background: #1d1650dd; font: 12px/1.6 system-ui; white-space: nowrap; pointer-events: none; }
 :is(.ProseMirror, .thumb-page) table { border-collapse: collapse; width: 100%; table-layout: fixed; }
 :is(.ProseMirror, .thumb-page) :is(td, th) { border: 1px solid #8f8ca8; padding: 4px 7px; vertical-align: top; position: relative; }
 :is(.ProseMirror, .thumb-page) th { background: #f2f1f7; text-align: left; }
@@ -331,5 +344,6 @@ dialog .about-banner h2 { margin: 12px 0 2px; font-size: 32px; letter-spacing: 1
   .ProseMirror .page-break { border: 0; margin: 0; }
   .web-layout .ProseMirror .page-break { break-after: page; }
   .ProseMirror * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .ProseMirror p.is-editor-empty::before, [data-resize-handle] { display: none !important; }
+  .ProseMirror p.is-editor-empty::before, .image-handle, .image-size { display: none !important; }
+  .ProseMirror .image-frame { outline: none !important; }
 }

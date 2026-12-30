@@ -2,9 +2,10 @@ import {
   Asterisk, CalendarDays, Crop, Image as ImageIcon, Link2, Minus, Omega, SeparatorHorizontal, Smile, TableOfContents,
 } from 'lucide'
 import { closeHistory } from '@tiptap/pm/history'
-import { register } from '../core/registry.js'
+import { commands, register } from '../core/registry.js'
 import { cropImage } from './crop.js'
-import { confirmLargeFile, dialog, el, pickFile, toast } from '../core/ui.js'
+import { confirmLargeFile, contextMenu, dialog, el, pickFile, toast } from '../core/ui.js'
+import { MIN_IMAGE_WIDTH } from '../editor/image-view.js'
 
 const SYMBOLS = [...'©®™§¶†‡•…–—‘’“”«»‹›°±×÷≈≠≤≥∞√∑∏∫∂∆µπΩαβγδθλσφω←↑→↓↔⇒⇔€£¥¢₩₹½⅓¼¾²³№✓✗★☆♥']
 const EMOJI = [...'😀😂😉😊😍🤔😎😢😡👍👎👏🙏💪🔥✨🎉✅❌⚠️💡📌📎📅🚀❤️⭐'.match(/\p{Extended_Pictographic}\uFE0F?/gu)]
@@ -16,6 +17,34 @@ export function readImage(file) {
     reader.onerror = () => reject(reader.error)
     reader.readAsDataURL(file)
   })
+}
+
+const PX_PER_MM = 96 / 25.4
+
+/** The room a page leaves for content, in unzoomed pixels. */
+function pageRoom(editor) {
+  const dom = editor.view.dom
+  const style = getComputedStyle(dom)
+  const mm = (name) => Number.parseFloat(style.getPropertyValue(name)) || 0
+  const height = (mm('--ph') - mm('--m-top') - mm('--m-bottom')) * PX_PER_MM
+  return {
+    width: dom.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight),
+    height: height > 0 ? height : Infinity,
+  }
+}
+
+/** A starting width for a picture too big for the page, otherwise null to leave it as it is. */
+async function fittingWidth(editor, src) {
+  const image = el('img', { src })
+  try {
+    await image.decode()
+  } catch {
+    return null
+  }
+  const { naturalWidth: w, naturalHeight: h } = image
+  const room = pageRoom(editor)
+  if (w <= room.width && h <= room.height) return null
+  return Math.floor(Math.min(room.width, (room.height * w) / h))
 }
 
 export async function insertImageFiles(editor, files, position) {
@@ -31,7 +60,7 @@ export async function insertImageFiles(editor, files, position) {
         if (!cropped) continue
         src = cropped.src
       }
-      const node = { type: 'image', attrs: { src, alt: file.name } }
+      const node = { type: 'image', attrs: { src, alt: file.name, width: await fittingWidth(editor, src) } }
       const chain = editor.chain().focus()
       if (position === undefined) chain.insertContent(node).run()
       else chain.insertContentAt(position, node).run()
@@ -55,7 +84,41 @@ async function pickCharacter(editor, title, list) {
   if (chosen) editor.chain().focus().insertContent({ type: 'text', text: chosen }).run()
 }
 
+/** Right-click (or the menu key) on an image offers what can be done with it. */
+function imageMenu(app, event) {
+  const editor = app.editor
+  if (!editor.view.dom.contains(event.target)) return
+  let target = event.target.closest('.image-node')
+  // The menu key aims at the editor itself, with the image already selected.
+  if (!target && event.target === editor.view.dom && editor.isActive('image')) {
+    target = editor.view.nodeDOM(editor.state.selection.from)
+  }
+  if (!target) return
+  let pos = null
+  editor.state.doc.descendants((node, at) => {
+    if (node.type.name === 'image' && editor.view.nodeDOM(at) === target) pos = at
+    return pos === null
+  })
+  if (pos === null) return
+  event.preventDefault()
+  editor.chain().focus().setNodeSelection(pos).run()
+
+  const box = target.getBoundingClientRect()
+  const at = event.clientX || event.clientY ? [event.clientX, event.clientY] : [box.left, box.top]
+  const run = (id, label) => ({ label, run: () => commands.get(id).run() })
+  contextMenu(...at, [
+    run('image-crop', 'Crop…'),
+    run('image-size', 'Size…'),
+    run('image-left', 'Align left'),
+    run('image-center', 'Align center'),
+    run('image-right', 'Align right'),
+    run('image-alt', 'Alternative text…'),
+    { label: 'Delete image', run: () => editor.chain().focus().deleteSelection().run() },
+  ])
+}
+
 export function registerInsertCommands(app) {
+  app.stage.addEventListener('contextmenu', (event) => imageMenu(app, event))
   const chain = () => app.editor.chain().focus()
   register(
     { id: 'link', label: 'Link…', icon: Link2, shortcut: 'Mod+K', menu: 'Insert',
@@ -101,6 +164,27 @@ export function registerInsertCommands(app) {
           width: width ? Math.round(width * cropped.fraction) : null,
           height: null,
         }).run()
+      } },
+    { id: 'image-size', label: 'Image: size…', short: 'Size…', menu: 'Format', submenu: 'Image',
+      enabled: () => app.editor.isActive('image'),
+      run: async () => {
+        const editor = app.editor
+        const { from } = editor.state.selection
+        const box = editor.view.nodeDOM(from)
+        const now = box.querySelector('img').offsetWidth
+        const most = box.clientWidth
+        const values = await dialog({ title: 'Image size', submit: 'Apply', fields: [
+          { name: 'preset', label: 'Size', type: 'select', options: [['', 'Width below'], ['0.25', '25% of the page width'],
+            ['0.5', '50% of the page width'], ['0.75', '75% of the page width'], ['1', 'Full page width'],
+            ['original', 'Original size']] },
+          { name: 'width', label: 'Width (px)', type: 'number', min: MIN_IMAGE_WIDTH, max: most, value: now },
+        ] })
+        if (!values) return
+        const wanted = values.preset ? most * values.preset : Number(values.width)
+        const width = values.preset === 'original' ? null
+          : Math.round(Math.max(MIN_IMAGE_WIDTH, Math.min(most, wanted || now)))
+        editor.chain().focus().command(({ tr }) => !!closeHistory(tr)).setNodeSelection(from)
+          .updateAttributes('image', { width, height: null }).run()
       } },
     ...['left', 'center', 'right'].map((value) => ({
       id: `image-${value}`, label: `Image: align ${value}`, short: `Align ${value}`, menu: 'Format', submenu: 'Image',

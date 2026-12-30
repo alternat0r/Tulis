@@ -61,7 +61,8 @@ export function pageThumbnails(app, width) {
     sheet.style.top = '0'
     const content = el('div.thumb-page', { style: `counter-reset: footnote ${notesBefore}` }, parts)
     content.querySelectorAll('[contenteditable]').forEach((node) => node.removeAttribute('contenteditable'))
-    content.querySelectorAll('[data-resize-handle]').forEach((node) => node.remove())
+    content.querySelectorAll('.image-handle, .image-size').forEach((node) => node.remove())
+    content.querySelectorAll('.ProseMirror-selectednode').forEach((node) => node.classList.remove('ProseMirror-selectednode'))
     const page = el('div.thumb-sheet', {
       style: `${app.pages.style.cssText}; zoom: 1; width: ${pageWidth}px; height: ${geometry.pageHeight}px; transform: scale(${scale})`,
     }, sheet, content)

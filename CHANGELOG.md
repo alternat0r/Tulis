@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 (2026-12-30)
+
+- Better image resizing: corner handles on the selected image, the size shown while dragging, never wider than the
+  page, and an exact "Size…" option. Large pictures are fitted to the page when inserted.
+- Right-click an image to crop, size, align, describe or delete it.
+- Fixed: resizing drifted away from the pointer when the page was zoomed.
+
 ## 0.8.0 (2026-12-28)
 
 - A redesigned About window with a batik banner, the version and links.
