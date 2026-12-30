@@ -50,7 +50,10 @@ input, select, textarea { min-height: 32px; padding: 4px 8px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .appbar, .toolbar, .statusbar { background: var(--paper); border-color: var(--edge); border-style: solid; border-width: 0; }
-.appbar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom-width: 1px; }
+.appbar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom-width: 1px; position: relative; isolation: isolate; }
+/* Batik behind the app bar, faded so that the menus and the title stay easy to read. */
+.appbar::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url('./assets/batik-band.svg') center / auto 64px; opacity: 0.2; }
+:root[data-theme='dark'] .appbar::before { opacity: 0.16; }
 .brand { border: 0; padding: 2px 6px; font-size: 19px; background: none; }
 .menubar { display: flex; gap: 2px; }
 .menubar button { border-color: transparent; background: none; padding: 4px 9px; }

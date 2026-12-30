@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0 (2026-12-30)
+
+- A faded batik pattern behind the app bar.
+
 ## 0.11.0 (2026-12-30)
 
 - When a new version is ready, a notice offers to refresh. Your work is saved first.

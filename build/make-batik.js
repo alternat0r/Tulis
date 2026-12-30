@@ -1,4 +1,4 @@
-// Draws the batik artwork used behind the documents screen. Run: node build/make-batik.js
+// Draws the batik artwork used on the documents screen and behind the app bar. Run: node build/make-batik.js
 import { writeFile } from 'node:fs/promises'
 
 const INDIGO = '#5b4bc4'
@@ -73,6 +73,37 @@ const border = svg(56, 62, `<path d="M0 3H56" stroke="${GOLD}" stroke-width="2"/
 <path d="M-6 58L0 48L6 58ZM50 58L56 48L62 58Z" fill="${ROSE}"/>
 <path d="M0 60H56" stroke="${GOLD}" stroke-width="2"/>`)
 
+/** Kawung: four-petal lattice, the fine ground under the motifs of the app bar. */
+const kawung = (w, h, step) => {
+  const out = []
+  for (let x = 0; x <= w; x += step) {
+    for (let y = 0; y <= h; y += step) {
+      out.push(around(4, (a) => `<ellipse cx="0" cy="${-step / 4}" rx="${step / 8}" ry="${step / 4}" transform="translate(${x} ${y}) rotate(${a + 45}) "/>`))
+      out.push(`<circle cx="${x + step / 2}" cy="${y + step / 2}" r="2"/>`)
+    }
+  }
+  return `<g fill="none" stroke="${INDIGO}" stroke-width="1">${out.join('')}</g>`
+}
+
+/** A band that tiles sideways: two vines crossing, with flowers where they part. */
+const band = svg(360, 72, [
+  kawung(360, 72, 24),
+  vine('M0 36C45 4 135 4 180 36S315 68 360 36'),
+  vine('M0 36C45 68 135 68 180 36S315 4 360 36'),
+  leaf(46, 16, 0.2, -62, TEAL),
+  leaf(134, 56, 0.2, 118, TEAL),
+  leaf(226, 16, 0.2, 62, INDIGO),
+  leaf(314, 56, 0.2, -118, INDIGO),
+  hibiscus(90, 38, 0.3, -8, ROSE, PLUM),
+  hibiscus(270, 38, 0.3, 14, INDIGO, PLUM),
+  // Drawn at both edges so that the two halves meet when tiled.
+  ...[0, 360].map((x) => blossom(x, 36, 0.62, ROSE) + dots(x, 36, 19, 10, 1.5, GOLD)),
+  blossom(180, 36, 0.62, TEAL),
+  dots(180, 36, 19, 10, 1.5, GOLD),
+  ...[[48, 62], [132, 10], [228, 62], [312, 10]].map(([x, y]) => blossom(x, y, 0.3, PLUM)),
+].join('\n'))
+
 const dir = new URL('../src/assets/', import.meta.url)
 await writeFile(new URL('batik-flora.svg', dir), cluster)
 await writeFile(new URL('batik-border.svg', dir), border)
+await writeFile(new URL('batik-band.svg', dir), band)
