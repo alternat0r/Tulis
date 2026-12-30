@@ -139,7 +139,6 @@ export function registerTabs(app, { mountEditor, onActivate, onEmpty }) {
     } else {
       tab.editor?.destroy()
       render()
-      app.events.dispatchEvent(new Event('tabs'))
     }
     if (isUntouched(tab.doc)) {
       await deleteDocument(tab.doc.id)

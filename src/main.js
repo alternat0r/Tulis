@@ -4,7 +4,7 @@ import { createEditor } from './editor/index.js'
 import { commands, matchesShortcut } from './core/registry.js'
 import { newDocument, saveDocument } from './core/store.js'
 import { el, icon, toast } from './core/ui.js'
-import { registerFilesPane } from './features/files-pane.js'
+import { registerPagesPane } from './features/pages-pane.js'
 import { registerDrop } from './features/drop.js'
 import { registerFileCommands } from './features/files.js'
 import { registerFindCommands } from './features/find.js'
@@ -117,7 +117,7 @@ registerTableCommands(app)
 registerCommentCommands(app)
 registerLayoutCommands(app)
 registerFindCommands(app)
-registerFilesPane(app)
+registerPagesPane(app)
 registerPaletteCommands()
 registerDrop(app)
 

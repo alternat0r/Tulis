@@ -1,7 +1,11 @@
 import { expect, test } from '@playwright/test'
 import { menu, start } from './helpers.js'
 
-const files = (page) => page.getByRole('complementary', { name: 'Files' }).locator('.file .name')
+/** Names of every stored document, from the documents screen. */
+async function files(page) {
+  await page.getByRole('button', { name: 'Documents' }).click()
+  return page.getByRole('region', { name: 'Documents' }).locator('li b')
+}
 
 async function openFile(page, name, text) {
   const chooser = page.waitForEvent('filechooser')
@@ -13,7 +17,8 @@ test('opening a document leaves no empty one behind', async ({ page }) => {
   const errors = await start(page)
   await openFile(page, 'letter.txt', 'Dear reader')
   await expect(page.getByRole('tab')).toHaveText(['letter'])
-  await expect(files(page)).toHaveText(['letter'])
+  await expect(await files(page)).toHaveText(['letter'])
+  await page.getByRole('button', { name: 'Back to editor' }).click()
 
   // The same when opening a saved document while an untouched one is in front.
   await page.getByRole('button', { name: 'Close letter' }).click()
@@ -22,7 +27,7 @@ test('opening a document leaves no empty one behind', async ({ page }) => {
   await page.getByRole('button', { name: 'Documents' }).click()
   await page.getByRole('region', { name: 'Documents' }).getByRole('button', { name: /^letter/ }).click()
   await expect(page.getByRole('tab')).toHaveText(['letter'])
-  await expect(files(page)).toHaveText(['letter'])
+  await expect(await files(page)).toHaveText(['letter'])
   expect(errors).toEqual([])
 })
 
@@ -32,7 +37,8 @@ test('closing an untouched document discards it, but a used one is kept', async 
   await page.getByRole('button', { name: 'New tab' }).click()
   await expect(page.getByRole('tab')).toHaveCount(2)
   await page.getByRole('button', { name: 'Close Untitled document' }).last().click()
-  await expect(files(page)).toHaveCount(1)
+  await expect(await files(page)).toHaveCount(1)
+  await page.getByRole('button', { name: 'Back to editor' }).click()
   await expect(page.locator('.ProseMirror')).toHaveText('keep me')
   // Emptying a document you have worked on does not throw it away.
   await page.locator('.ProseMirror').click()
@@ -48,7 +54,7 @@ test('empty documents left by earlier sessions are cleared at startup', async ({
   await openFile(page, 'real.txt', 'content')
   await expect(page.getByRole('tab')).toHaveText(['real'])
   await page.getByRole('button', { name: 'New tab' }).click()
-  await expect(files(page)).toHaveCount(2)
+  await expect(page.getByRole('tab')).toHaveCount(2)
   // Forget that the empty one is open, as older versions left it.
   await page.getByRole('tab', { name: 'real' }).click()
   // Wait for the switch to finish, or it rewrites the tab list after the next step.
@@ -58,6 +64,6 @@ test('empty documents left by earlier sessions are cleared at startup', async ({
     localStorage.setItem('tulis.tabs', JSON.stringify([first]))
   })
   await page.reload()
-  await expect(files(page)).toHaveText(['real'])
+  await expect(await files(page)).toHaveText(['real'])
   expect(errors).toEqual([])
 })

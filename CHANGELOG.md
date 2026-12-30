@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0 (2026-12-30)
+
+- The left pane shows only the pages of the document on screen. Switch documents with the tabs.
+
 ## 0.9.0 (2026-12-30)
 
 - Better image resizing: corner handles on the selected image, the size shown while dragging, never wider than the

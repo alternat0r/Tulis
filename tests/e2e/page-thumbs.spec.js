@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { start } from './helpers.js'
 
-const pane = (page) => page.getByRole('complementary', { name: 'Files' })
+const pane = (page) => page.getByRole('complementary', { name: 'Pages' })
 
 /** The text shown by each page thumbnail, without spaces between blocks. */
 const thumbTexts = (page) => pane(page).locator('.page-thumbs .thumb-page').allTextContents()
